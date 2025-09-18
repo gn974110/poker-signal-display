@@ -4,7 +4,7 @@ status: backlog
 created: 2025-09-18T04:50:49Z
 progress: 0%
 prd: .claude/prds/poker-signal-display.md
-github: [Will be updated when synced to GitHub]
+github: https://github.com/gn974110/poker-signal-display/issues/1
 ---
 
 # Epic: poker-signal-display
