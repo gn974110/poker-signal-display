@@ -319,6 +319,224 @@ const sanitizeInputs = (stringFields = []) => {
   };
 };
 
+/**
+ * Validate poker/baccarat result types
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next function
+ */
+const validateResultType = (req, res, next) => {
+  const { result } = req.query;
+
+  if (result !== undefined) {
+    const validResults = ['Banker Win', 'Player Win', 'Tie'];
+    if (!validResults.includes(result)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid result type',
+        message: `result must be one of: ${validResults.join(', ')}`,
+        field: 'result'
+      });
+    }
+  }
+
+  next();
+};
+
+/**
+ * Validate merchant code format
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next function
+ */
+const validateMerchantCode = (req, res, next) => {
+  const { merchantCode } = req.query;
+
+  if (merchantCode !== undefined) {
+    // Merchant codes should be alphanumeric, 2-10 characters
+    const merchantCodeRegex = /^[A-Z0-9]{2,10}$/i;
+    if (!merchantCodeRegex.test(merchantCode)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid merchant code',
+        message: 'merchantCode must be 2-10 alphanumeric characters',
+        field: 'merchantCode'
+      });
+    }
+
+    // Sanitize to uppercase
+    req.query.merchantCode = merchantCode.toUpperCase();
+  }
+
+  next();
+};
+
+/**
+ * Validate hall identifier
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next function
+ */
+const validateHall = (req, res, next) => {
+  const { hall } = req.query;
+
+  if (hall !== undefined) {
+    // Hall names should be alphanumeric with optional spaces/dashes, max 20 chars
+    const hallRegex = /^[A-Z0-9\s\-]{1,20}$/i;
+    if (!hallRegex.test(hall)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid hall',
+        message: 'hall must be 1-20 alphanumeric characters (spaces and dashes allowed)',
+        field: 'hall'
+      });
+    }
+
+    // Trim and normalize
+    req.query.hall = hall.trim();
+  }
+
+  next();
+};
+
+/**
+ * Validate table number format
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next function
+ */
+const validateTableNo = (req, res, next) => {
+  const { tableNo } = req.query;
+
+  if (tableNo !== undefined) {
+    // Table numbers should be alphanumeric, 1-10 characters
+    const tableNoRegex = /^[A-Z0-9]{1,10}$/i;
+    if (!tableNoRegex.test(tableNo)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid table number',
+        message: 'tableNo must be 1-10 alphanumeric characters',
+        field: 'tableNo'
+      });
+    }
+
+    // Normalize to uppercase
+    req.query.tableNo = tableNo.toUpperCase();
+  }
+
+  next();
+};
+
+/**
+ * Validate shoe ID format
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next function
+ */
+const validateShoeId = (req, res, next) => {
+  const { shoeId } = req.query;
+
+  if (shoeId !== undefined) {
+    // Shoe IDs should be non-empty strings, max 50 characters
+    if (typeof shoeId !== 'string' || shoeId.trim().length === 0 || shoeId.length > 50) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid shoe ID',
+        message: 'shoeId must be a non-empty string with maximum 50 characters',
+        field: 'shoeId'
+      });
+    }
+
+    // Trim whitespace
+    req.query.shoeId = shoeId.trim();
+  }
+
+  next();
+};
+
+/**
+ * Validate statistics period parameter
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next function
+ */
+const validateStatsPeriod = (req, res, next) => {
+  const { period } = req.query;
+
+  if (period !== undefined) {
+    const validPeriods = ['today', 'week', 'month'];
+    if (!validPeriods.includes(period)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid period',
+        message: `period must be one of: ${validPeriods.join(', ')}`,
+        field: 'period'
+      });
+    }
+  }
+
+  next();
+};
+
+/**
+ * Validate poker game state sequences
+ * @param {Object} req - Express request object
+ * @param {Object} res - Express response object
+ * @param {Function} next - Express next function
+ */
+const validateGameState = (req, res, next) => {
+  const { status } = req.query;
+
+  if (status !== undefined) {
+    // Valid game states for poker/baccarat scanner system
+    const validStates = ['S', 'P', 'D', 'I', 'G', 'C', 'E'];
+    if (!validStates.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid game state',
+        message: `status must be one of: ${validStates.join(', ')} (S=Start, P=Player, D=Dealer, I=Insurance, G=Game, C=Complete, E=Error)`,
+        field: 'status'
+      });
+    }
+  }
+
+  next();
+};
+
+/**
+ * Comprehensive validation for rounds list endpoint
+ * Combines multiple validation checks specific to poker game queries
+ */
+const validateRoundsQuery = [
+  validatePagination,
+  validateDateRange([]),
+  validateResultType,
+  validateMerchantCode,
+  validateHall,
+  validateTableNo,
+  validateShoeId,
+  validateBooleans(['hasError'])
+];
+
+/**
+ * Comprehensive validation for stats endpoint
+ * Combines validation checks specific to statistics queries
+ */
+const validateStatsQuery = [
+  validateDateRange([]),
+  validateStatsPeriod,
+  validateMerchantCode
+];
+
+/**
+ * Comprehensive validation for states endpoint
+ * Combines validation checks specific to game state queries
+ */
+const validateStatesQuery = [
+  validateRoundId,
+  validateGameState
+];
+
 module.exports = {
   validateRoundId,
   validateDateRange,
@@ -327,5 +545,17 @@ module.exports = {
   validateBooleans,
   validateTimeframe,
   validateGranularity,
-  sanitizeInputs
+  sanitizeInputs,
+  // Poker-specific validators
+  validateResultType,
+  validateMerchantCode,
+  validateHall,
+  validateTableNo,
+  validateShoeId,
+  validateStatsPeriod,
+  validateGameState,
+  // Combined validators for specific endpoints
+  validateRoundsQuery,
+  validateStatsQuery,
+  validateStatesQuery
 };

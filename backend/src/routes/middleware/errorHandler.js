@@ -142,6 +142,62 @@ const errorHandler = (err, req, res, next) => {
       message: 'The service is temporarily unavailable'
     };
     statusCode = 503;
+  } else if (err.name === 'GameNotFoundError') {
+    // Game/round not found
+    response = {
+      success: false,
+      error: 'Game Not Found',
+      message: err.message || 'The requested game round was not found'
+    };
+    statusCode = 404;
+  } else if (err.name === 'InvalidGameStateError') {
+    // Invalid game state
+    response = {
+      success: false,
+      error: 'Invalid Game State',
+      message: err.message || 'The game is in an invalid state for this operation'
+    };
+    statusCode = 422;
+  } else if (err.name === 'ScannerConnectionError') {
+    // Scanner system connection issues
+    response = {
+      success: false,
+      error: 'Scanner Connection Error',
+      message: 'Unable to connect to the scanner system'
+    };
+    statusCode = 503;
+  } else if (err.name === 'CardDataError') {
+    // Card data parsing/validation errors
+    response = {
+      success: false,
+      error: 'Card Data Error',
+      message: err.message || 'Invalid or corrupted card data'
+    };
+    statusCode = 422;
+  } else if (err.name === 'MonitoringServiceError') {
+    // Monitoring service specific errors
+    response = {
+      success: false,
+      error: 'Monitoring Service Error',
+      message: err.message || 'Error accessing monitoring data'
+    };
+    statusCode = 503;
+  } else if (err.name === 'GameServiceError') {
+    // Game service specific errors
+    response = {
+      success: false,
+      error: 'Game Service Error',
+      message: err.message || 'Error accessing game data'
+    };
+    statusCode = 503;
+  } else if (err.name === 'ResultCalculationError') {
+    // Game result calculation errors
+    response = {
+      success: false,
+      error: 'Result Calculation Error',
+      message: err.message || 'Error calculating game results'
+    };
+    statusCode = 422;
   } else if (err.statusCode || err.status) {
     // Custom status code errors
     statusCode = err.statusCode || err.status;
@@ -262,6 +318,123 @@ const handleAuthorizationError = (message = 'Access forbidden') => {
   return error;
 };
 
+/**
+ * Game not found error handler
+ * @param {string} roundId - Round ID that was not found
+ * @param {string} message - Custom error message
+ * @returns {Error} Formatted game not found error
+ */
+const handleGameNotFoundError = (roundId, message) => {
+  const error = new Error(message || `Game round ${roundId} not found`);
+  error.name = 'GameNotFoundError';
+  error.statusCode = 404;
+  error.roundId = roundId;
+  return error;
+};
+
+/**
+ * Invalid game state error handler
+ * @param {string} currentState - Current game state
+ * @param {string} expectedState - Expected game state
+ * @param {string} message - Custom error message
+ * @returns {Error} Formatted invalid game state error
+ */
+const handleInvalidGameStateError = (currentState, expectedState, message) => {
+  const error = new Error(message || `Game is in state '${currentState}', expected '${expectedState}'`);
+  error.name = 'InvalidGameStateError';
+  error.statusCode = 422;
+  error.currentState = currentState;
+  error.expectedState = expectedState;
+  return error;
+};
+
+/**
+ * Scanner connection error handler
+ * @param {string} message - Error message
+ * @param {string} scannerEndpoint - Scanner endpoint that failed
+ * @returns {Error} Formatted scanner connection error
+ */
+const handleScannerConnectionError = (message, scannerEndpoint) => {
+  const error = new Error(message || 'Scanner system connection failed');
+  error.name = 'ScannerConnectionError';
+  error.statusCode = 503;
+  error.scannerEndpoint = scannerEndpoint;
+  return error;
+};
+
+/**
+ * Card data error handler
+ * @param {string} message - Error message
+ * @param {Object} cardData - Invalid card data
+ * @returns {Error} Formatted card data error
+ */
+const handleCardDataError = (message, cardData) => {
+  const error = new Error(message || 'Invalid card data format');
+  error.name = 'CardDataError';
+  error.statusCode = 422;
+  error.cardData = cardData;
+  return error;
+};
+
+/**
+ * Monitoring service error handler
+ * @param {string} message - Error message
+ * @param {string} operation - Failed operation
+ * @returns {Error} Formatted monitoring service error
+ */
+const handleMonitoringServiceError = (message, operation) => {
+  const error = new Error(message || 'Monitoring service operation failed');
+  error.name = 'MonitoringServiceError';
+  error.statusCode = 503;
+  error.operation = operation;
+  return error;
+};
+
+/**
+ * Game service error handler
+ * @param {string} message - Error message
+ * @param {string} operation - Failed operation
+ * @returns {Error} Formatted game service error
+ */
+const handleGameServiceError = (message, operation) => {
+  const error = new Error(message || 'Game service operation failed');
+  error.name = 'GameServiceError';
+  error.statusCode = 503;
+  error.operation = operation;
+  return error;
+};
+
+/**
+ * Result calculation error handler
+ * @param {string} message - Error message
+ * @param {Object} gameData - Game data that caused the error
+ * @returns {Error} Formatted result calculation error
+ */
+const handleResultCalculationError = (message, gameData) => {
+  const error = new Error(message || 'Unable to calculate game result');
+  error.name = 'ResultCalculationError';
+  error.statusCode = 422;
+  error.gameData = gameData;
+  return error;
+};
+
+/**
+ * Performance degradation warning handler
+ * @param {string} operation - Operation that is performing slowly
+ * @param {number} responseTime - Current response time in ms
+ * @param {number} threshold - Performance threshold in ms
+ * @returns {Error} Formatted performance warning
+ */
+const handlePerformanceWarning = (operation, responseTime, threshold = 1000) => {
+  const error = new Error(`Performance degradation detected: ${operation} took ${responseTime}ms (threshold: ${threshold}ms)`);
+  error.name = 'PerformanceWarning';
+  error.statusCode = 200; // Not an error, but a warning
+  error.responseTime = responseTime;
+  error.threshold = threshold;
+  error.operation = operation;
+  return error;
+};
+
 module.exports = {
   asyncHandler,
   errorHandler,
@@ -271,5 +444,14 @@ module.exports = {
   handleValidationError,
   handleRateLimitError,
   handleAuthError,
-  handleAuthorizationError
+  handleAuthorizationError,
+  // Poker-specific error handlers
+  handleGameNotFoundError,
+  handleInvalidGameStateError,
+  handleScannerConnectionError,
+  handleCardDataError,
+  handleMonitoringServiceError,
+  handleGameServiceError,
+  handleResultCalculationError,
+  handlePerformanceWarning
 };
