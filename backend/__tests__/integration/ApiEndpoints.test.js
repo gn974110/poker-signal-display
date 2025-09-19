@@ -13,6 +13,8 @@ const { testConnection, executeQuery } = require('../../database/config/database
 const gamesRouter = require('../../src/routes/games');
 const apiMonitorRouter = require('../../src/routes/api-monitor');
 const healthRouter = require('../../src/routes/health');
+const roundsRouter = require('../../src/routes/rounds');
+const statsRouter = require('../../src/routes/stats');
 
 // Import middleware
 const { errorHandler } = require('../../src/routes/middleware/errorHandler');
@@ -28,6 +30,8 @@ const createTestApp = () => {
   app.use('/api/games', gamesRouter);
   app.use('/api/monitor', apiMonitorRouter);
   app.use('/api/health', healthRouter);
+  app.use('/api/rounds', roundsRouter);
+  app.use('/api/stats', statsRouter);
 
   // Error handling
   app.use(errorHandler);
@@ -650,5 +654,296 @@ describe('API Endpoints Integration Tests', () => {
         expect(['G', 'C']).toContain(lastState.status); // Game complete or cleanup
       }
     }, 15000);
+  });
+
+  describe('Rounds API Integration', () => {
+    test('GET /api/rounds/:roundId - should integrate with rounds endpoint', async () => {
+      const roundId = testData.roundIds[0];
+
+      const response = await request(app)
+        .get(`/api/rounds/${roundId}`)
+        .expect(200);
+
+      expect(response.body).toHaveProperty('success', true);
+      expect(response.body).toHaveProperty('data');
+      expect(response.body.data).toHaveProperty('roundId', roundId);
+      expect(response.body.data).toHaveProperty('merchantCode', testData.merchantCode);
+      expect(response.body.data).toHaveProperty('result');
+      expect(response.body.data).toHaveProperty('hasError');
+    }, 10000);
+
+    test('GET /api/rounds - should return paginated rounds list', async () => {
+      const response = await request(app)
+        .get('/api/rounds')
+        .query({
+          merchantCode: testData.merchantCode,
+          page: 1,
+          limit: 10
+        })
+        .expect(200);
+
+      expect(response.body).toHaveProperty('success', true);
+      expect(response.body).toHaveProperty('data');
+      expect(response.body).toHaveProperty('pagination');
+      expect(Array.isArray(response.body.data)).toBe(true);
+    }, 10000);
+
+    test('GET /api/rounds/:roundId/states - should return state history', async () => {
+      const roundId = testData.roundIds[0];
+
+      const response = await request(app)
+        .get(`/api/rounds/${roundId}/states`)
+        .expect(200);
+
+      expect(response.body).toHaveProperty('success', true);
+      expect(response.body).toHaveProperty('data');
+      expect(response.body.data).toHaveProperty('roundId', roundId);
+      expect(response.body.data).toHaveProperty('states');
+      expect(Array.isArray(response.body.data.states)).toBe(true);
+    }, 10000);
+
+    test('GET /api/rounds/:roundId/monitor - should return monitoring data', async () => {
+      const roundId = testData.roundIds[0];
+
+      const response = await request(app)
+        .get(`/api/rounds/${roundId}/monitor`)
+        .expect(200);
+
+      expect(response.body).toHaveProperty('success', true);
+      expect(response.body).toHaveProperty('data');
+      expect(response.body.data).toHaveProperty('roundId', roundId);
+      expect(response.body.data).toHaveProperty('apiCalls');
+      expect(Array.isArray(response.body.data.apiCalls)).toBe(true);
+    }, 10000);
+  });
+
+  describe('Stats API Integration', () => {
+    test('GET /api/stats - should return statistics overview', async () => {
+      const response = await request(app)
+        .get('/api/stats')
+        .query({
+          period: 'today',
+          merchantCode: testData.merchantCode
+        })
+        .expect(200);
+
+      expect(response.body).toHaveProperty('success', true);
+      expect(response.body).toHaveProperty('data');
+      expect(response.body.data).toHaveProperty('totalRounds');
+      expect(response.body.data).toHaveProperty('todayRounds');
+      expect(response.body.data).toHaveProperty('resultDistribution');
+      expect(response.body.data).toHaveProperty('avgLatency');
+      expect(response.body.data).toHaveProperty('successRate');
+      expect(response.body.data).toHaveProperty('errorStats');
+    }, 10000);
+
+    test('GET /api/stats/result-types - should return result types', async () => {
+      const response = await request(app)
+        .get('/api/stats/result-types')
+        .expect(200);
+
+      expect(response.body).toHaveProperty('success', true);
+      expect(response.body).toHaveProperty('data');
+      expect(response.body.data).toHaveProperty('types');
+      expect(Array.isArray(response.body.data.types)).toBe(true);
+      expect(response.body.data.types).toContain('Banker Win');
+      expect(response.body.data.types).toContain('Player Win');
+      expect(response.body.data.types).toContain('Tie');
+    }, 10000);
+
+    test('should maintain consistency between stats and rounds endpoints', async () => {
+      // Get stats for our test merchant
+      const statsResponse = await request(app)
+        .get('/api/stats')
+        .query({
+          period: 'week',
+          merchantCode: testData.merchantCode
+        })
+        .expect(200);
+
+      // Get rounds for the same merchant
+      const roundsResponse = await request(app)
+        .get('/api/rounds')
+        .query({
+          merchantCode: testData.merchantCode
+        })
+        .expect(200);
+
+      // Verify consistency
+      const statsData = statsResponse.body.data;
+      const roundsData = roundsResponse.body.data;
+
+      expect(statsData.totalRounds).toBeGreaterThanOrEqual(roundsData.length);
+
+      // Check merchant code consistency
+      for (const round of roundsData) {
+        expect(round.merchantCode).toBe(testData.merchantCode);
+      }
+    }, 15000);
+  });
+
+  describe('Cross-Endpoint Integration and Data Consistency', () => {
+    test('should maintain data consistency across all endpoints', async () => {
+      const roundId = testData.roundIds[0];
+
+      // Get data from multiple endpoints
+      const [
+        gameDetail,
+        roundDetail,
+        stateHistory,
+        monitorData,
+        statsOverview
+      ] = await Promise.all([
+        request(app).get(`/api/games/${roundId}`).expect(200),
+        request(app).get(`/api/rounds/${roundId}`).expect(200),
+        request(app).get(`/api/rounds/${roundId}/states`).expect(200),
+        request(app).get(`/api/rounds/${roundId}/monitor`).expect(200),
+        request(app).get('/api/stats').query({ merchantCode: testData.merchantCode }).expect(200)
+      ]);
+
+      // Verify round ID consistency
+      expect(gameDetail.body.round_id).toBe(roundId);
+      expect(roundDetail.body.data.roundId).toBe(roundId);
+      expect(stateHistory.body.data.roundId).toBe(roundId);
+      expect(monitorData.body.data.roundId).toBe(roundId);
+
+      // Verify merchant code consistency
+      const merchantCode = testData.merchantCode;
+      expect(gameDetail.body.merchant_code).toBe(merchantCode);
+      expect(roundDetail.body.data.merchantCode).toBe(merchantCode);
+
+      // Verify completion status consistency
+      const gameCompleted = gameDetail.body.is_completed;
+      const roundCompleted = roundDetail.body.data.endTime !== null && !roundDetail.body.data.hasError;
+
+      if (gameCompleted) {
+        expect(roundCompleted).toBe(true);
+
+        // Completed games should have final states
+        const states = stateHistory.body.data.states;
+        const lastState = states[states.length - 1];
+        expect(['G', 'C']).toContain(lastState.status);
+
+        // Completed games should have API monitoring data
+        const apiCalls = monitorData.body.data.apiCalls;
+        expect(apiCalls.length).toBeGreaterThan(0);
+      }
+
+      console.log(`Cross-endpoint consistency verified for round ${roundId}`);
+    }, 25000);
+
+    test('should handle concurrent requests across all endpoints efficiently', async () => {
+      const roundId = testData.roundIds[0];
+      const merchantCode = testData.merchantCode;
+
+      const endpoints = [
+        () => request(app).get(`/api/games/${roundId}`),
+        () => request(app).get(`/api/rounds/${roundId}`),
+        () => request(app).get(`/api/rounds/${roundId}/states`),
+        () => request(app).get(`/api/rounds/${roundId}/monitor`),
+        () => request(app).get('/api/stats').query({ merchantCode }),
+        () => request(app).get('/api/stats/result-types'),
+        () => request(app).get('/api/health')
+      ];
+
+      const startTime = Date.now();
+
+      // Execute all requests concurrently
+      const responses = await Promise.all(endpoints.map(endpoint => endpoint().expect(200)));
+
+      const totalTime = Date.now() - startTime;
+      const avgTime = totalTime / endpoints.length;
+
+      // All responses should be successful
+      for (const response of responses) {
+        expect(response.status).toBe(200);
+      }
+
+      console.log(`Concurrent integration test: ${endpoints.length} endpoints in ${totalTime}ms (avg: ${avgTime}ms)`);
+      expect(avgTime).toBeLessThan(500); // Average response time should be reasonable
+    }, 20000);
+
+    test('should provide comprehensive API coverage demonstration', async () => {
+      console.log('🚀 Demonstrating comprehensive API coverage...');
+
+      const merchantCode = testData.merchantCode;
+      const roundId = testData.roundIds[0];
+
+      // Test all major API categories
+      const apiTests = [
+        {
+          category: 'Health',
+          endpoints: [
+            { path: '/api/health', description: 'Basic health check' },
+            { path: '/api/health/detailed', description: 'Detailed health info' },
+            { path: '/api/health/ready', description: 'Readiness probe' },
+            { path: '/api/health/live', description: 'Liveness probe' }
+          ]
+        },
+        {
+          category: 'Games',
+          endpoints: [
+            { path: '/api/games', query: { merchant_code: merchantCode }, description: 'Games list' },
+            { path: `/api/games/${roundId}`, description: 'Game details' },
+            { path: `/api/games/${roundId}/states`, description: 'Game state history' },
+            { path: '/api/games/stats', query: { merchant_code: merchantCode }, description: 'Game statistics' }
+          ]
+        },
+        {
+          category: 'Rounds',
+          endpoints: [
+            { path: '/api/rounds', query: { merchantCode }, description: 'Rounds list' },
+            { path: `/api/rounds/${roundId}`, description: 'Round details' },
+            { path: `/api/rounds/${roundId}/states`, description: 'Round state history' },
+            { path: `/api/rounds/${roundId}/monitor`, description: 'Round monitoring' }
+          ]
+        },
+        {
+          category: 'Statistics',
+          endpoints: [
+            { path: '/api/stats', query: { merchantCode }, description: 'Statistics overview' },
+            { path: '/api/stats/result-types', description: 'Result types' }
+          ]
+        },
+        {
+          category: 'Monitoring',
+          endpoints: [
+            { path: `/api/monitor/${roundId}`, description: 'Monitor specific round' },
+            { path: '/api/monitor/realtime', query: { minutes: 60 }, description: 'Realtime monitoring' },
+            { path: '/api/monitor/health', description: 'Monitor health status' }
+          ]
+        }
+      ];
+
+      let totalEndpoints = 0;
+      let successfulEndpoints = 0;
+
+      for (const category of apiTests) {
+        console.log(`  Testing ${category.category} APIs...`);
+
+        for (const endpoint of category.endpoints) {
+          totalEndpoints++;
+
+          try {
+            const request_builder = request(app).get(endpoint.path);
+            if (endpoint.query) {
+              request_builder.query(endpoint.query);
+            }
+
+            const response = await request_builder.expect(200);
+            successfulEndpoints++;
+
+            console.log(`    ✅ ${endpoint.description}: ${response.status}`);
+          } catch (error) {
+            console.log(`    ❌ ${endpoint.description}: ${error.message}`);
+          }
+        }
+      }
+
+      const coveragePercent = (successfulEndpoints / totalEndpoints) * 100;
+      console.log(`📊 API Coverage: ${successfulEndpoints}/${totalEndpoints} endpoints (${coveragePercent.toFixed(1)}%)`);
+
+      expect(coveragePercent).toBeGreaterThan(90); // Expect >90% success rate
+    }, 60000);
   });
 });
