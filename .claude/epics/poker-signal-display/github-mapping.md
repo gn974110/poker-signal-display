@@ -12,4 +12,4 @@ Tasks:
 - #8: 前後端整合和系統優化 - https://github.com/gn974110/poker-signal-display/issues/8
 - #9: 部署配置和文檔完善 - https://github.com/gn974110/poker-signal-display/issues/9
 
-Synced: 2025-09-18T13:20:18Z
+Synced: 2025-09-19T02:59:14Z
