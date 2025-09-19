@@ -7,6 +7,8 @@ const playersRouter = require('./players');
 const signalsRouter = require('./signals');
 const apiMonitorRouter = require('./api-monitor');
 const healthRouter = require('./health');
+const roundsRouter = require('./rounds');
+const statsRouter = require('./stats');
 
 // API version info
 router.get('/', (req, res) => {
@@ -18,6 +20,8 @@ router.get('/', (req, res) => {
       players: '/api/players',
       signals: '/api/signals',
       monitor: '/api/monitor',
+      rounds: '/api/rounds',
+      stats: '/api/stats',
       health: '/health'
     }
   });
@@ -28,6 +32,8 @@ router.use('/games', gamesRouter);
 router.use('/players', playersRouter);
 router.use('/signals', signalsRouter);
 router.use('/monitor', apiMonitorRouter);
+router.use('/rounds', roundsRouter);
+router.use('/stats', statsRouter);
 
 // Health routes are mounted at root level
 router.use('/health', healthRouter);
