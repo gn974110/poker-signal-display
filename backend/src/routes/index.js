@@ -5,6 +5,8 @@ const router = express.Router();
 const gamesRouter = require('./games');
 const playersRouter = require('./players');
 const signalsRouter = require('./signals');
+const apiMonitorRouter = require('./api-monitor');
+const healthRouter = require('./health');
 
 // API version info
 router.get('/', (req, res) => {
@@ -14,7 +16,9 @@ router.get('/', (req, res) => {
     endpoints: {
       games: '/api/games',
       players: '/api/players',
-      signals: '/api/signals'
+      signals: '/api/signals',
+      monitor: '/api/monitor',
+      health: '/health'
     }
   });
 });
@@ -23,5 +27,9 @@ router.get('/', (req, res) => {
 router.use('/games', gamesRouter);
 router.use('/players', playersRouter);
 router.use('/signals', signalsRouter);
+router.use('/monitor', apiMonitorRouter);
+
+// Health routes are mounted at root level
+router.use('/health', healthRouter);
 
 module.exports = router;
