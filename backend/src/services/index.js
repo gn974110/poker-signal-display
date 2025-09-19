@@ -8,6 +8,7 @@ const GameService = require('./GameService');
 const MonitoringService = require('./MonitoringService');
 const AggregationService = require('./AggregationService');
 const CacheService = require('./CacheService');
+const StatsService = require('./StatsService');
 
 // Service factory for dependency injection
 class ServiceFactory {
@@ -29,6 +30,7 @@ class ServiceFactory {
       this.services.set('monitoring', new MonitoringService());
       this.services.set('aggregation', new AggregationService());
       this.services.set('cache', new CacheService());
+      this.services.set('stats', new StatsService());
 
       // Initialize all services
       const initPromises = Array.from(this.services.values()).map(service => {
@@ -201,6 +203,7 @@ module.exports = {
   MonitoringService,
   AggregationService,
   CacheService,
+  StatsService,
 
   // Service factory
   ServiceFactory,

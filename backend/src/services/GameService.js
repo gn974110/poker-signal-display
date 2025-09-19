@@ -265,6 +265,160 @@ class GameService extends BaseService {
     }, 'searchGames', { query, type });
   }
 
+  /**
+   * Get games by shoe ID with detailed analysis
+   * @param {String} shoeId - Shoe ID
+   * @param {Object} options - Additional options
+   * @returns {Object} Shoe games with analysis
+   */
+  async getGamesByShoe(shoeId, options = {}) {
+    return this.executeOperation(async () => {
+      this.validateRequired({ shoeId }, ['shoeId']);
+
+      return this.getCached(`shoe:${shoeId}`, async () => {
+        const gameLogDAO = this.getDAO('ScannerGameLog');
+        const gameResultDAO = this.getDAO('ScannerGameResult');
+
+        // Get all games for this shoe
+        const games = await gameLogDAO.find({ shoe_id: shoeId }, {
+          orderBy: 'start_time ASC'
+        });
+
+        if (!games || games.length === 0) {
+          return {
+            shoeId,
+            games: [],
+            analysis: this.getEmptyShoeAnalysis()
+          };
+        }
+
+        // Get results for all games in shoe
+        const roundIds = games.map(game => game.round_id);
+        const results = await gameResultDAO.findByRoundIds(roundIds);
+
+        // Combine games with results
+        const gamesWithResults = games.map(game => {
+          const result = results.find(r => r.round_id === game.round_id);
+          return { ...game, result };
+        });
+
+        // Analyze shoe patterns
+        const analysis = this.analyzeShoePatterns(gamesWithResults);
+
+        return {
+          shoeId,
+          games: gamesWithResults,
+          analysis,
+          summary: {
+            totalGames: games.length,
+            completedGames: games.filter(g => g.end_time).length,
+            errorGames: games.filter(g => g.has_error).length,
+            avgDuration: games.reduce((sum, g) => sum + (g.duration || 0), 0) / games.length
+          }
+        };
+      });
+    }, 'getGamesByShoe', { shoeId });
+  }
+
+  /**
+   * Get table activity summary
+   * @param {String} merchantCode - Merchant code
+   * @param {String} hall - Hall identifier
+   * @param {String} tableNo - Table number
+   * @param {Object} dateRange - Date range for analysis
+   * @returns {Object} Table activity summary
+   */
+  async getTableActivity(merchantCode, hall, tableNo, dateRange) {
+    return this.executeOperation(async () => {
+      this.validateRequired({ merchantCode, hall, tableNo }, ['merchantCode', 'hall', 'tableNo']);
+      const validatedDateRange = dateRange ? this.validateDateRange(dateRange) : this.getDefaultDateRange();
+
+      const cacheKey = `table:${merchantCode}:${hall}:${tableNo}:${validatedDateRange.startDate}:${validatedDateRange.endDate}`;
+
+      return this.getCached(cacheKey, async () => {
+        const gameLogDAO = this.getDAO('ScannerGameLog');
+
+        const filters = {
+          merchant_code: merchantCode,
+          hall: hall,
+          table_no: tableNo,
+          start_time: { $gte: validatedDateRange.startDate, $lte: validatedDateRange.endDate }
+        };
+
+        const games = await gameLogDAO.find(filters, {
+          orderBy: 'start_time DESC'
+        });
+
+        const activity = this.analyzeTableActivity(games);
+
+        return {
+          table: { merchantCode, hall, tableNo },
+          period: validatedDateRange,
+          games: games.slice(0, 50), // Return latest 50 games
+          activity,
+          summary: {
+            totalGames: games.length,
+            errorCount: games.filter(g => g.has_error).length,
+            avgDuration: games.length > 0 ? games.reduce((sum, g) => sum + (g.duration || 0), 0) / games.length : 0,
+            lastActivity: games.length > 0 ? games[0].start_time : null
+          }
+        };
+      });
+    }, 'getTableActivity', { merchantCode, hall, tableNo });
+  }
+
+  /**
+   * Get merchant performance overview
+   * @param {String} merchantCode - Merchant code
+   * @param {Object} dateRange - Date range for analysis
+   * @returns {Object} Merchant performance overview
+   */
+  async getMerchantPerformance(merchantCode, dateRange) {
+    return this.executeOperation(async () => {
+      this.validateRequired({ merchantCode }, ['merchantCode']);
+      const validatedDateRange = dateRange ? this.validateDateRange(dateRange) : this.getDefaultDateRange();
+
+      const cacheKey = `merchant:${merchantCode}:${validatedDateRange.startDate}:${validatedDateRange.endDate}`;
+
+      return this.getCached(cacheKey, async () => {
+        const gameLogDAO = this.getDAO('ScannerGameLog');
+        const gameResultDAO = this.getDAO('ScannerGameResult');
+
+        const filters = {
+          merchant_code: merchantCode,
+          start_time: { $gte: validatedDateRange.startDate, $lte: validatedDateRange.endDate }
+        };
+
+        // Get parallel data
+        const [games, halls, tables] = await Promise.all([
+          gameLogDAO.find(filters),
+          gameLogDAO.getDistinct('hall', filters),
+          gameLogDAO.getDistinct('table_no', filters)
+        ]);
+
+        const performance = this.analyzeMerchantPerformance(games);
+
+        return {
+          merchantCode,
+          period: validatedDateRange,
+          overview: {
+            totalGames: games.length,
+            totalHalls: halls.length,
+            totalTables: tables.length,
+            errorRate: games.length > 0 ? (games.filter(g => g.has_error).length / games.length * 100).toFixed(2) : 0,
+            avgDuration: games.length > 0 ? Math.round(games.reduce((sum, g) => sum + (g.duration || 0), 0) / games.length) : 0
+          },
+          performance,
+          halls: halls.map(hall => ({
+            hall,
+            gameCount: games.filter(g => g.hall === hall).length
+          })),
+          busyTables: this.getBusyTables(games, tables)
+        };
+      });
+    }, 'getMerchantPerformance', { merchantCode });
+  }
+
   // Private helper methods
 
   /**
@@ -572,6 +726,293 @@ class GameService extends BaseService {
     const errorPenalty = (gameStats.errorRate || 0) * 2; // 2 points per % error rate
 
     return Math.max(0, baseScore - durationPenalty - errorPenalty).toFixed(1);
+  }
+
+  /**
+   * Get empty shoe analysis structure
+   * @returns {Object} Empty shoe analysis
+   */
+  getEmptyShoeAnalysis() {
+    return {
+      patterns: [],
+      trends: {},
+      efficiency: 0,
+      anomalies: []
+    };
+  }
+
+  /**
+   * Analyze shoe patterns from games with results
+   * @param {Array} gamesWithResults - Games array with results
+   * @returns {Object} Shoe pattern analysis
+   */
+  analyzeShoePatterns(gamesWithResults) {
+    if (!gamesWithResults || gamesWithResults.length === 0) {
+      return this.getEmptyShoeAnalysis();
+    }
+
+    const results = gamesWithResults.filter(g => g.result).map(g => g.result.result);
+    const patterns = this.detectGamePatterns(results);
+
+    return {
+      patterns,
+      resultSequence: results.join('->'),
+      streaks: this.calculateStreaks(results),
+      distribution: this.calculateResultDistribution(results),
+      efficiency: this.calculateShoeEfficiency(gamesWithResults)
+    };
+  }
+
+  /**
+   * Analyze table activity patterns
+   * @param {Array} games - Games array
+   * @returns {Object} Table activity analysis
+   */
+  analyzeTableActivity(games) {
+    if (!games || games.length === 0) {
+      return {
+        hourlyDistribution: {},
+        peakHours: [],
+        quietPeriods: [],
+        utilizationRate: 0
+      };
+    }
+
+    const hourlyGames = {};
+    games.forEach(game => {
+      const hour = new Date(game.start_time).getHours();
+      hourlyGames[hour] = (hourlyGames[hour] || 0) + 1;
+    });
+
+    const hours = Object.keys(hourlyGames).map(Number).sort((a, b) => a - b);
+    const gameCounts = hours.map(hour => hourlyGames[hour]);
+    const avgGamesPerHour = gameCounts.reduce((sum, count) => sum + count, 0) / gameCounts.length;
+
+    return {
+      hourlyDistribution: hourlyGames,
+      peakHours: hours.filter(hour => hourlyGames[hour] > avgGamesPerHour * 1.5),
+      quietPeriods: hours.filter(hour => hourlyGames[hour] < avgGamesPerHour * 0.5),
+      utilizationRate: Math.min(100, (games.length / 24) * 4.17).toFixed(2) // Assuming max 24 games/hour
+    };
+  }
+
+  /**
+   * Analyze merchant performance
+   * @param {Array} games - Games array
+   * @returns {Object} Merchant performance analysis
+   */
+  analyzeMerchantPerformance(games) {
+    if (!games || games.length === 0) {
+      return {
+        efficiency: 0,
+        reliability: 0,
+        consistency: 0,
+        trends: {}
+      };
+    }
+
+    const totalDuration = games.reduce((sum, g) => sum + (g.duration || 0), 0);
+    const errorCount = games.filter(g => g.has_error).length;
+    const avgDuration = totalDuration / games.length;
+
+    return {
+      efficiency: this.calculateMerchantEfficiency(avgDuration, errorCount, games.length),
+      reliability: ((games.length - errorCount) / games.length * 100).toFixed(2),
+      consistency: this.calculateConsistency(games),
+      trends: this.calculateMerchantTrends(games)
+    };
+  }
+
+  /**
+   * Get busy tables ranking
+   * @param {Array} games - Games array
+   * @param {Array} tables - Tables array
+   * @returns {Array} Busy tables ranking
+   */
+  getBusyTables(games, tables) {
+    const tableActivity = {};
+
+    games.forEach(game => {
+      const tableKey = `${game.hall}-${game.table_no}`;
+      if (!tableActivity[tableKey]) {
+        tableActivity[tableKey] = {
+          hall: game.hall,
+          tableNo: game.table_no,
+          gameCount: 0,
+          errorCount: 0
+        };
+      }
+      tableActivity[tableKey].gameCount++;
+      if (game.has_error) {
+        tableActivity[tableKey].errorCount++;
+      }
+    });
+
+    return Object.values(tableActivity)
+      .sort((a, b) => b.gameCount - a.gameCount)
+      .slice(0, 10); // Top 10 busy tables
+  }
+
+  /**
+   * Detect game patterns in results
+   * @param {Array} results - Results array
+   * @returns {Array} Detected patterns
+   */
+  detectGamePatterns(results) {
+    const patterns = [];
+
+    // Simple pattern detection (could be enhanced)
+    for (let i = 0; i < results.length - 2; i++) {
+      const pattern = results.slice(i, i + 3);
+      if (pattern.every(r => r === pattern[0])) {
+        patterns.push({
+          type: 'streak',
+          pattern: pattern[0],
+          length: 3,
+          position: i
+        });
+      }
+    }
+
+    return patterns;
+  }
+
+  /**
+   * Calculate streaks in results
+   * @param {Array} results - Results array
+   * @returns {Object} Streak analysis
+   */
+  calculateStreaks(results) {
+    if (!results || results.length === 0) return {};
+
+    const streaks = { banker: 0, player: 0, tie: 0 };
+    let currentStreak = { type: null, length: 0 };
+    let maxStreaks = { banker: 0, player: 0, tie: 0 };
+
+    results.forEach(result => {
+      const type = result.toLowerCase().includes('banker') ? 'banker' :
+                   result.toLowerCase().includes('player') ? 'player' : 'tie';
+
+      if (currentStreak.type === type) {
+        currentStreak.length++;
+      } else {
+        if (currentStreak.type) {
+          maxStreaks[currentStreak.type] = Math.max(maxStreaks[currentStreak.type], currentStreak.length);
+        }
+        currentStreak = { type, length: 1 };
+      }
+    });
+
+    if (currentStreak.type) {
+      maxStreaks[currentStreak.type] = Math.max(maxStreaks[currentStreak.type], currentStreak.length);
+    }
+
+    return maxStreaks;
+  }
+
+  /**
+   * Calculate result distribution
+   * @param {Array} results - Results array
+   * @returns {Object} Result distribution
+   */
+  calculateResultDistribution(results) {
+    const distribution = { banker: 0, player: 0, tie: 0 };
+
+    results.forEach(result => {
+      if (result.toLowerCase().includes('banker')) distribution.banker++;
+      else if (result.toLowerCase().includes('player')) distribution.player++;
+      else distribution.tie++;
+    });
+
+    return distribution;
+  }
+
+  /**
+   * Calculate shoe efficiency
+   * @param {Array} gamesWithResults - Games with results
+   * @returns {Number} Efficiency score
+   */
+  calculateShoeEfficiency(gamesWithResults) {
+    if (!gamesWithResults || gamesWithResults.length === 0) return 0;
+
+    const completedGames = gamesWithResults.filter(g => g.end_time && !g.has_error);
+    const avgDuration = completedGames.reduce((sum, g) => sum + (g.duration || 0), 0) / completedGames.length;
+
+    return Math.max(0, 100 - (avgDuration - 90) / 10).toFixed(1); // Base on 90s optimal duration
+  }
+
+  /**
+   * Calculate merchant efficiency
+   * @param {Number} avgDuration - Average duration
+   * @param {Number} errorCount - Error count
+   * @param {Number} totalGames - Total games
+   * @returns {Number} Efficiency score
+   */
+  calculateMerchantEfficiency(avgDuration, errorCount, totalGames) {
+    let score = 100;
+
+    // Duration penalty
+    if (avgDuration > 120) {
+      score -= (avgDuration - 120) / 10;
+    }
+
+    // Error penalty
+    const errorRate = (errorCount / totalGames) * 100;
+    score -= errorRate * 2;
+
+    return Math.max(0, score).toFixed(1);
+  }
+
+  /**
+   * Calculate consistency score
+   * @param {Array} games - Games array
+   * @returns {Number} Consistency score
+   */
+  calculateConsistency(games) {
+    if (!games || games.length < 2) return 100;
+
+    const durations = games.map(g => g.duration || 0).filter(d => d > 0);
+    if (durations.length === 0) return 0;
+
+    const mean = durations.reduce((sum, d) => sum + d, 0) / durations.length;
+    const variance = durations.reduce((sum, d) => sum + Math.pow(d - mean, 2), 0) / durations.length;
+    const stdDev = Math.sqrt(variance);
+
+    // Lower standard deviation = higher consistency
+    const consistency = Math.max(0, 100 - (stdDev / mean) * 100);
+    return consistency.toFixed(1);
+  }
+
+  /**
+   * Calculate merchant trends
+   * @param {Array} games - Games array
+   * @returns {Object} Trend analysis
+   */
+  calculateMerchantTrends(games) {
+    if (!games || games.length < 2) {
+      return {
+        gamesPerDay: 0,
+        durationTrend: 'stable',
+        errorTrend: 'stable'
+      };
+    }
+
+    // Simple trend calculation
+    const sortedGames = games.sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+    const firstHalf = sortedGames.slice(0, Math.floor(sortedGames.length / 2));
+    const secondHalf = sortedGames.slice(Math.floor(sortedGames.length / 2));
+
+    const firstHalfAvgDuration = firstHalf.reduce((sum, g) => sum + (g.duration || 0), 0) / firstHalf.length;
+    const secondHalfAvgDuration = secondHalf.reduce((sum, g) => sum + (g.duration || 0), 0) / secondHalf.length;
+
+    const durationTrend = secondHalfAvgDuration > firstHalfAvgDuration * 1.1 ? 'increasing' :
+                         secondHalfAvgDuration < firstHalfAvgDuration * 0.9 ? 'decreasing' : 'stable';
+
+    return {
+      gamesPerDay: (games.length / 7).toFixed(1), // Assuming week's data
+      durationTrend,
+      errorTrend: 'stable' // Simplified
+    };
   }
 }
 

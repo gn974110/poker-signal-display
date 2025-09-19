@@ -284,6 +284,174 @@ class MonitoringService extends BaseService {
     });
   }
 
+  /**
+   * Get API monitoring dashboard summary
+   * @param {Object} options - Dashboard options
+   * @returns {Object} Monitoring dashboard data
+   */
+  async getMonitoringDashboard(options = {}) {
+    return this.executeOperation(async () => {
+      const { timeRange = 'last_hour', includeDetails = false } = options;
+      const dateRange = this.getTimeRangeFromOption(timeRange);
+
+      return this.getCached(`dashboard:monitoring:${timeRange}`, async () => {
+        const operations = [
+          { name: 'realtime', operation: () => this.getRealTimeMetrics(dateRange) },
+          { name: 'health', operation: () => this.getSystemHealth({ includeDetails }) },
+          { name: 'errors', operation: () => this.getErrorAnalysis(dateRange) },
+          { name: 'performance', operation: () => this.getPerformanceSummary(dateRange) }
+        ];
+
+        const results = await this.executeParallel(operations);
+
+        return {
+          timestamp: new Date().toISOString(),
+          timeRange: dateRange,
+          realtime: results.realtime.success ? results.realtime.data : {},
+          health: results.health.success ? results.health.data : {},
+          errors: results.errors.success ? results.errors.data : {},
+          performance: results.performance.success ? results.performance.data : {},
+          alerts: this.consolidateAlerts(results)
+        };
+      }, 30000); // 30 seconds cache
+    }, 'getMonitoringDashboard', options);
+  }
+
+  /**
+   * Get performance summary for a time range
+   * @param {Object} dateRange - Date range
+   * @returns {Object} Performance summary
+   */
+  async getPerformanceSummary(dateRange) {
+    return this.executeOperation(async () => {
+      const validatedDateRange = this.validateTimeRange(dateRange);
+
+      return this.getCached(`perf:summary:${validatedDateRange.start}:${validatedDateRange.end}`, async () => {
+        const apiMonitorDAO = this.getDAO('ScannerApiMonitor');
+
+        // Get metrics for the period
+        const metrics = await this.calculateDetailedMetrics(apiMonitorDAO, validatedDateRange);
+
+        // Calculate performance indicators
+        const indicators = this.calculatePerformanceIndicators(metrics);
+
+        // Generate performance insights
+        const insights = this.generatePerformanceInsights(metrics, indicators);
+
+        return {
+          period: validatedDateRange,
+          metrics,
+          indicators,
+          insights,
+          recommendations: this.generatePerformanceRecommendations(indicators)
+        };
+      }, 60000); // 1 minute cache
+    }, 'getPerformanceSummary', { dateRange });
+  }
+
+  /**
+   * Get API type specific monitoring
+   * @param {String} apiType - API type to monitor
+   * @param {Object} options - Monitoring options
+   * @returns {Object} API type specific monitoring data
+   */
+  async getApiTypeMonitoring(apiType, options = {}) {
+    return this.executeOperation(async () => {
+      this.validateRequired({ apiType }, ['apiType']);
+      const { timeRange = 'last_hour' } = options;
+      const dateRange = this.getTimeRangeFromOption(timeRange);
+
+      return this.getCached(`api:${apiType}:${timeRange}`, async () => {
+        const apiMonitorDAO = this.getDAO('ScannerApiMonitor');
+
+        const filters = {
+          api_type: apiType,
+          created_at: { $gte: dateRange.start, $lte: dateRange.end }
+        };
+
+        const apiCalls = await apiMonitorDAO.find(filters, {
+          orderBy: 'created_at DESC',
+          limit: 1000
+        });
+
+        const analysis = this.analyzeApiTypePerformance(apiCalls);
+        const trends = this.calculateApiTypeTrends(apiCalls);
+        const alerts = this.generateApiTypeAlerts(analysis);
+
+        return {
+          apiType,
+          period: dateRange,
+          totalCalls: apiCalls.length,
+          analysis,
+          trends,
+          alerts,
+          recentCalls: apiCalls.slice(0, 20) // Latest 20 calls
+        };
+      }, 30000);
+    }, 'getApiTypeMonitoring', { apiType, options });
+  }
+
+  /**
+   * Get monitoring alerts for dashboard
+   * @param {Object} options - Alert options
+   * @returns {Array} Active monitoring alerts
+   */
+  async getMonitoringAlerts(options = {}) {
+    return this.executeOperation(async () => {
+      const { severity = 'all', limit = 50 } = options;
+
+      return this.getCached(`alerts:${severity}:${limit}`, async () => {
+        const apiMonitorDAO = this.getDAO('ScannerApiMonitor');
+        const gameLogDAO = this.getDAO('ScannerGameLog');
+
+        // Get recent data for alert generation
+        const timeRange = this.getTimeRangeFromOption('last_hour');
+
+        const [apiCalls, recentGames] = await Promise.all([
+          apiMonitorDAO.getRecentApiCalls(timeRange),
+          gameLogDAO.find({
+            start_time: { $gte: timeRange.start }
+          }, { limit: 100 })
+        ]);
+
+        // Generate different types of alerts
+        const alerts = [
+          ...this.generateLatencyAlerts(apiCalls),
+          ...this.generateErrorRateAlerts(apiCalls),
+          ...this.generateVolumeAlerts(apiCalls),
+          ...this.generateGameAlerts(recentGames)
+        ];
+
+        // Filter by severity if specified
+        const filteredAlerts = severity === 'all'
+          ? alerts
+          : alerts.filter(alert => alert.severity === severity);
+
+        // Sort by severity and timestamp
+        const sortedAlerts = filteredAlerts
+          .sort((a, b) => {
+            const severityOrder = { critical: 3, error: 2, warning: 1, info: 0 };
+            const severityDiff = severityOrder[b.severity] - severityOrder[a.severity];
+            if (severityDiff !== 0) return severityDiff;
+            return new Date(b.timestamp) - new Date(a.timestamp);
+          })
+          .slice(0, limit);
+
+        return {
+          alerts: sortedAlerts,
+          summary: {
+            total: sortedAlerts.length,
+            critical: sortedAlerts.filter(a => a.severity === 'critical').length,
+            error: sortedAlerts.filter(a => a.severity === 'error').length,
+            warning: sortedAlerts.filter(a => a.severity === 'warning').length,
+            info: sortedAlerts.filter(a => a.severity === 'info').length
+          },
+          timestamp: new Date().toISOString()
+        };
+      }, 15000); // 15 seconds cache for alerts
+    }, 'getMonitoringAlerts', options);
+  }
+
   // Private helper methods
 
   /**
@@ -607,16 +775,392 @@ class MonitoringService extends BaseService {
     return sorted[Math.max(0, index)];
   }
 
-  // Additional helper methods for distribution analysis, trend analysis, etc.
-  // These would include methods like:
-  // - getApiTypeDistribution()
-  // - getStatusCodeDistribution()
-  // - groupByStatus()
-  // - groupByLatency()
-  // - getLatencyTrends()
-  // - analyzeTrends()
-  // - generateRecommendations()
-  // - etc.
+  /**
+   * Get time range from option string
+   * @param {String} timeRangeOption - Time range option
+   * @returns {Object} Time range object
+   */
+  getTimeRangeFromOption(timeRangeOption) {
+    const now = new Date();
+    let start;
+
+    switch (timeRangeOption) {
+      case 'last_5min':
+        start = new Date(now.getTime() - 5 * 60 * 1000);
+        break;
+      case 'last_15min':
+        start = new Date(now.getTime() - 15 * 60 * 1000);
+        break;
+      case 'last_hour':
+        start = new Date(now.getTime() - 60 * 60 * 1000);
+        break;
+      case 'last_24h':
+        start = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        break;
+      default:
+        start = new Date(now.getTime() - 60 * 60 * 1000); // Default to last hour
+    }
+
+    return {
+      start: start.toISOString(),
+      end: now.toISOString(),
+      startTime: start.toISOString(),
+      endTime: now.toISOString()
+    };
+  }
+
+  /**
+   * Consolidate alerts from multiple results
+   * @param {Object} results - Results from parallel operations
+   * @returns {Array} Consolidated alerts
+   */
+  consolidateAlerts(results) {
+    const alerts = [];
+
+    Object.values(results).forEach(result => {
+      if (result.success && result.data.alerts) {
+        alerts.push(...result.data.alerts);
+      }
+    });
+
+    return alerts.sort((a, b) => {
+      const severityOrder = { critical: 3, error: 2, warning: 1, info: 0 };
+      return severityOrder[b.severity] - severityOrder[a.severity];
+    });
+  }
+
+  /**
+   * Calculate detailed metrics for a time range
+   * @param {Object} apiMonitorDAO - API monitor DAO
+   * @param {Object} timeRange - Time range
+   * @returns {Object} Detailed metrics
+   */
+  async calculateDetailedMetrics(apiMonitorDAO, timeRange) {
+    const calls = await apiMonitorDAO.getRecentApiCalls(timeRange);
+
+    if (!calls || calls.length === 0) {
+      return {
+        totalCalls: 0,
+        successfulCalls: 0,
+        failedCalls: 0,
+        avgLatency: 0,
+        maxLatency: 0,
+        minLatency: 0,
+        p95Latency: 0,
+        p99Latency: 0
+      };
+    }
+
+    const successful = calls.filter(call => call.is_success);
+    const latencies = calls.map(call => call.latency).filter(l => l != null);
+
+    return {
+      totalCalls: calls.length,
+      successfulCalls: successful.length,
+      failedCalls: calls.length - successful.length,
+      avgLatency: latencies.length > 0 ? Math.round(latencies.reduce((sum, l) => sum + l, 0) / latencies.length) : 0,
+      maxLatency: Math.max(...latencies, 0),
+      minLatency: Math.min(...latencies, 0),
+      p95Latency: this.calculatePercentile(latencies, 95),
+      p99Latency: this.calculatePercentile(latencies, 99)
+    };
+  }
+
+  /**
+   * Calculate performance indicators
+   * @param {Object} metrics - Performance metrics
+   * @returns {Object} Performance indicators
+   */
+  calculatePerformanceIndicators(metrics) {
+    const successRate = metrics.totalCalls > 0 ? (metrics.successfulCalls / metrics.totalCalls * 100) : 100;
+    const errorRate = 100 - successRate;
+
+    return {
+      healthScore: this.calculateHealthScore({ avgLatency: metrics.avgLatency, errorRate }),
+      reliability: successRate >= 99.9 ? 'excellent' : successRate >= 99 ? 'good' : successRate >= 95 ? 'fair' : 'poor',
+      latencyGrade: metrics.avgLatency <= 100 ? 'A' : metrics.avgLatency <= 300 ? 'B' : metrics.avgLatency <= 500 ? 'C' : 'D',
+      availability: successRate.toFixed(2) + '%'
+    };
+  }
+
+  /**
+   * Generate performance insights
+   * @param {Object} metrics - Performance metrics
+   * @param {Object} indicators - Performance indicators
+   * @returns {Array} Performance insights
+   */
+  generatePerformanceInsights(metrics, indicators) {
+    const insights = [];
+
+    if (indicators.healthScore < 70) {
+      insights.push({
+        type: 'concern',
+        message: 'System health score is below acceptable threshold',
+        impact: 'high'
+      });
+    }
+
+    if (metrics.avgLatency > 500) {
+      insights.push({
+        type: 'performance',
+        message: 'Average API latency is higher than expected',
+        impact: 'medium'
+      });
+    }
+
+    if (metrics.failedCalls > metrics.totalCalls * 0.05) {
+      insights.push({
+        type: 'reliability',
+        message: 'Error rate is above 5% threshold',
+        impact: 'high'
+      });
+    }
+
+    return insights;
+  }
+
+  /**
+   * Generate performance recommendations
+   * @param {Object} indicators - Performance indicators
+   * @returns {Array} Performance recommendations
+   */
+  generatePerformanceRecommendations(indicators) {
+    const recommendations = [];
+
+    if (indicators.latencyGrade === 'D') {
+      recommendations.push({
+        priority: 'high',
+        action: 'Investigate high latency APIs and optimize database queries',
+        expected_improvement: '30-50% latency reduction'
+      });
+    }
+
+    if (indicators.reliability === 'poor') {
+      recommendations.push({
+        priority: 'critical',
+        action: 'Implement retry mechanisms and circuit breakers for failing APIs',
+        expected_improvement: 'Improved reliability and user experience'
+      });
+    }
+
+    return recommendations;
+  }
+
+  /**
+   * Analyze API type performance
+   * @param {Array} apiCalls - API calls for specific type
+   * @returns {Object} API type performance analysis
+   */
+  analyzeApiTypePerformance(apiCalls) {
+    if (!apiCalls || apiCalls.length === 0) {
+      return {
+        avgLatency: 0,
+        successRate: 0,
+        errorCount: 0,
+        callVolume: 0
+      };
+    }
+
+    const successful = apiCalls.filter(call => call.is_success);
+    const latencies = apiCalls.map(call => call.latency).filter(l => l != null);
+    const avgLatency = latencies.length > 0 ? latencies.reduce((sum, l) => sum + l, 0) / latencies.length : 0;
+
+    return {
+      avgLatency: Math.round(avgLatency),
+      successRate: (successful.length / apiCalls.length * 100).toFixed(2),
+      errorCount: apiCalls.length - successful.length,
+      callVolume: apiCalls.length,
+      latencyDistribution: this.calculateLatencyDistribution(latencies)
+    };
+  }
+
+  /**
+   * Calculate API type trends
+   * @param {Array} apiCalls - API calls
+   * @returns {Object} Trend analysis
+   */
+  calculateApiTypeTrends(apiCalls) {
+    // Simplified trend calculation
+    if (!apiCalls || apiCalls.length < 2) {
+      return {
+        volumeTrend: 'stable',
+        latencyTrend: 'stable',
+        errorTrend: 'stable'
+      };
+    }
+
+    const sortedCalls = apiCalls.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    const midpoint = Math.floor(sortedCalls.length / 2);
+    const firstHalf = sortedCalls.slice(0, midpoint);
+    const secondHalf = sortedCalls.slice(midpoint);
+
+    const firstAvgLatency = firstHalf.reduce((sum, call) => sum + (call.latency || 0), 0) / firstHalf.length;
+    const secondAvgLatency = secondHalf.reduce((sum, call) => sum + (call.latency || 0), 0) / secondHalf.length;
+
+    const latencyTrend = secondAvgLatency > firstAvgLatency * 1.1 ? 'increasing' :
+                        secondAvgLatency < firstAvgLatency * 0.9 ? 'decreasing' : 'stable';
+
+    return {
+      volumeTrend: secondHalf.length > firstHalf.length * 1.1 ? 'increasing' : 'stable',
+      latencyTrend,
+      errorTrend: 'stable' // Simplified
+    };
+  }
+
+  /**
+   * Generate API type specific alerts
+   * @param {Object} analysis - API type analysis
+   * @returns {Array} API type alerts
+   */
+  generateApiTypeAlerts(analysis) {
+    const alerts = [];
+
+    if (parseFloat(analysis.successRate) < 95) {
+      alerts.push({
+        type: 'api_type_error_rate',
+        severity: 'warning',
+        message: `API success rate is ${analysis.successRate}%, below 95% threshold`
+      });
+    }
+
+    if (analysis.avgLatency > 1000) {
+      alerts.push({
+        type: 'api_type_latency',
+        severity: 'error',
+        message: `API average latency is ${analysis.avgLatency}ms, above 1000ms threshold`
+      });
+    }
+
+    return alerts;
+  }
+
+  /**
+   * Generate latency alerts
+   * @param {Array} apiCalls - API calls
+   * @returns {Array} Latency alerts
+   */
+  generateLatencyAlerts(apiCalls) {
+    const alerts = [];
+    const latencies = apiCalls.map(call => call.latency).filter(l => l != null);
+
+    if (latencies.length > 0) {
+      const avgLatency = latencies.reduce((sum, l) => sum + l, 0) / latencies.length;
+      const p95Latency = this.calculatePercentile(latencies, 95);
+
+      if (avgLatency > this.alertThresholds.latency) {
+        alerts.push({
+          type: 'high_avg_latency',
+          severity: 'warning',
+          message: `Average latency ${Math.round(avgLatency)}ms exceeds threshold`,
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      if (p95Latency > this.alertThresholds.latency * 2) {
+        alerts.push({
+          type: 'high_p95_latency',
+          severity: 'error',
+          message: `95th percentile latency ${Math.round(p95Latency)}ms is very high`,
+          timestamp: new Date().toISOString()
+        });
+      }
+    }
+
+    return alerts;
+  }
+
+  /**
+   * Generate error rate alerts
+   * @param {Array} apiCalls - API calls
+   * @returns {Array} Error rate alerts
+   */
+  generateErrorRateAlerts(apiCalls) {
+    const alerts = [];
+
+    if (apiCalls.length > 0) {
+      const failedCalls = apiCalls.filter(call => !call.is_success);
+      const errorRate = (failedCalls.length / apiCalls.length) * 100;
+
+      if (errorRate > this.alertThresholds.errorRate) {
+        alerts.push({
+          type: 'high_error_rate',
+          severity: errorRate > 15 ? 'critical' : 'warning',
+          message: `Error rate ${errorRate.toFixed(2)}% exceeds threshold`,
+          timestamp: new Date().toISOString()
+        });
+      }
+    }
+
+    return alerts;
+  }
+
+  /**
+   * Generate volume alerts
+   * @param {Array} apiCalls - API calls
+   * @returns {Array} Volume alerts
+   */
+  generateVolumeAlerts(apiCalls) {
+    const alerts = [];
+
+    // Simple volume check - could be enhanced with historical comparison
+    if (apiCalls.length === 0) {
+      alerts.push({
+        type: 'no_api_activity',
+        severity: 'warning',
+        message: 'No API activity detected in the last period',
+        timestamp: new Date().toISOString()
+      });
+    }
+
+    return alerts;
+  }
+
+  /**
+   * Generate game alerts
+   * @param {Array} recentGames - Recent games
+   * @returns {Array} Game alerts
+   */
+  generateGameAlerts(recentGames) {
+    const alerts = [];
+
+    if (recentGames.length > 0) {
+      const errorGames = recentGames.filter(game => game.has_error);
+      const errorRate = (errorGames.length / recentGames.length) * 100;
+
+      if (errorRate > 10) {
+        alerts.push({
+          type: 'high_game_error_rate',
+          severity: 'error',
+          message: `Game error rate ${errorRate.toFixed(2)}% is above 10% threshold`,
+          timestamp: new Date().toISOString()
+        });
+      }
+    }
+
+    return alerts;
+  }
+
+  /**
+   * Calculate latency distribution
+   * @param {Array} latencies - Latency values
+   * @returns {Object} Latency distribution
+   */
+  calculateLatencyDistribution(latencies) {
+    if (!latencies || latencies.length === 0) {
+      return { fast: 0, normal: 0, slow: 0, very_slow: 0 };
+    }
+
+    const distribution = { fast: 0, normal: 0, slow: 0, very_slow: 0 };
+
+    latencies.forEach(latency => {
+      if (latency < 100) distribution.fast++;
+      else if (latency < 500) distribution.normal++;
+      else if (latency < 1000) distribution.slow++;
+      else distribution.very_slow++;
+    });
+
+    return distribution;
+  }
 }
 
 module.exports = MonitoringService;
