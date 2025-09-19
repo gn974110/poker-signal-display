@@ -79,9 +79,9 @@ export const signalApi = {
 
 // Game API endpoints
 export const gameApi = {
-  // Get all games
-  getGames() {
-    return api.get('/games')
+  // Get all games with optional filters and pagination
+  getGames(params = {}) {
+    return api.get('/games', { params })
   },
 
   // Get game by ID
@@ -102,6 +102,18 @@ export const gameApi = {
   // Delete game
   deleteGame(id) {
     return api.delete(`/games/${id}`)
+  },
+
+  // Get game statistics
+  getGameStatistics() {
+    return api.get('/games/statistics')
+  },
+
+  // Search games
+  searchGames(query, filters = {}) {
+    return api.get('/games/search', {
+      params: { q: query, ...filters }
+    })
   }
 }
 
