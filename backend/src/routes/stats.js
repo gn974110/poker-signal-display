@@ -5,23 +5,16 @@
 
 const express = require('express');
 const router = express.Router();
-const { getServiceFactory } = require('../services');
+const GameService = require('../services/GameService');
 const { validateDateRange } = require('./middleware/validation');
-const { requestLogger } = require('./middleware/requestLogger');
-const { errorHandler } = require('./middleware/errorHandler');
-
-// Apply common middleware
-router.use(requestLogger('stats'));
+const { asyncHandler } = require('./middleware/errorHandler');
 
 /**
  * GET /api/stats
  * Get statistics overview with configurable time period
  */
-router.get('/', validateDateRange([]), async (req, res) => {
-  try {
-    const serviceFactory = getServiceFactory();
-    const gameService = serviceFactory.getService('game');
-    const aggregationService = serviceFactory.getService('aggregation');
+router.get('/', validateDateRange([]), asyncHandler(async (req, res) => {
+  const gameService = new GameService();
 
     // Parse period parameter and create date range
     const period = req.query.period || 'today';
@@ -131,37 +124,31 @@ router.get('/', validateDateRange([]), async (req, res) => {
       errorStats
     };
 
-    res.json({
-      success: true,
-      data: response,
-      meta: {
-        requestId: req.requestId,
-        timestamp: new Date().toISOString(),
-        period: {
-          type: period,
-          startDate: dateRange.startDate,
-          endDate: dateRange.endDate
-        },
-        filters: filters,
-        detailed: {
-          gameStats: gameStats,
-          resultTypes: resultTypes
-        }
+  res.json({
+    success: true,
+    data: response,
+    meta: {
+      timestamp: new Date().toISOString(),
+      period: {
+        type: period,
+        startDate: dateRange.startDate,
+        endDate: dateRange.endDate
+      },
+      filters: filters,
+      detailed: {
+        gameStats: gameStats,
+        resultTypes: resultTypes
       }
-    });
-  } catch (error) {
-    errorHandler(error, req, res);
-  }
-});
+    }
+  });
+}));
 
 /**
  * GET /api/result-types
  * Get available result types
  */
-router.get('/result-types', async (req, res) => {
-  try {
-    const serviceFactory = getServiceFactory();
-    const gameService = serviceFactory.getService('game');
+router.get('/result-types', asyncHandler(async (req, res) => {
+  const gameService = new GameService();
 
     // Extract optional filters
     const filters = {};
@@ -185,19 +172,15 @@ router.get('/result-types', async (req, res) => {
       types: allTypes
     };
 
-    res.json({
-      success: true,
-      data: response,
-      meta: {
-        requestId: req.requestId,
-        timestamp: new Date().toISOString(),
-        filters: filters,
-        detailed: resultTypes
-      }
-    });
-  } catch (error) {
-    errorHandler(error, req, res);
-  }
-});
+  res.json({
+    success: true,
+    data: response,
+    meta: {
+      timestamp: new Date().toISOString(),
+      filters: filters,
+      detailed: resultTypes
+    }
+  });
+}));
 
 module.exports = router;

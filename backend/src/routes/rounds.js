@@ -5,70 +5,59 @@
 
 const express = require('express');
 const router = express.Router();
-const { getServiceFactory } = require('../services');
+const GameService = require('../services/GameService');
+const MonitoringService = require('../services/MonitoringService');
 const { validateRoundId, validatePagination, validateDateRange } = require('./middleware/validation');
-const { requestLogger } = require('./middleware/requestLogger');
-const { errorHandler } = require('./middleware/errorHandler');
-
-// Apply common middleware
-router.use(requestLogger('rounds'));
+const { asyncHandler } = require('./middleware/errorHandler');
 
 /**
  * GET /api/rounds/:roundId
  * Get single round by ID with complete information
  */
-router.get('/:roundId', validateRoundId, async (req, res) => {
-  try {
-    const { roundId } = req.params;
-    const serviceFactory = getServiceFactory();
-    const gameService = serviceFactory.getService('game');
+router.get('/:roundId', validateRoundId, asyncHandler(async (req, res) => {
+  const { roundId } = req.params;
+  const gameService = new GameService();
 
-    const gameData = await gameService.getGameByRoundId(roundId);
+  const gameData = await gameService.getGameByRoundId(roundId);
 
-    // Transform to API specification format
-    const response = {
-      roundId: gameData.gameLog.round_id,
-      shoeId: gameData.gameLog.shoe_id,
-      merchantCode: gameData.gameLog.merchant_code,
-      hall: gameData.gameLog.hall,
-      tableNo: gameData.gameLog.table_no,
-      stateSequence: gameData.gameLog.state_sequence,
-      startTime: gameData.gameLog.start_time,
-      endTime: gameData.gameLog.end_time,
-      duration: gameData.gameLog.duration,
-      pushDomain: gameData.gameLog.push_domain,
-      hasError: gameData.gameLog.has_error,
-      result: gameData.gameResult ? {
-        outcome: gameData.gameResult.result,
-        bankerCards: gameData.gameResult.banker_cards,
-        playerCards: gameData.gameResult.player_cards,
-        bankerPoints: gameData.gameResult.banker_points,
-        playerPoints: gameData.gameResult.player_points
-      } : null
-    };
+  // Transform to API specification format
+  const response = {
+    roundId: gameData.gameLog.round_id,
+    shoeId: gameData.gameLog.shoe_id,
+    merchantCode: gameData.gameLog.merchant_code,
+    hall: gameData.gameLog.hall,
+    tableNo: gameData.gameLog.table_no,
+    stateSequence: gameData.gameLog.state_sequence,
+    startTime: gameData.gameLog.start_time,
+    endTime: gameData.gameLog.end_time,
+    duration: gameData.gameLog.duration,
+    pushDomain: gameData.gameLog.push_domain,
+    hasError: gameData.gameLog.has_error,
+    result: gameData.gameResult ? {
+      outcome: gameData.gameResult.result,
+      bankerCards: gameData.gameResult.banker_cards,
+      playerCards: gameData.gameResult.player_cards,
+      bankerPoints: gameData.gameResult.banker_points,
+      playerPoints: gameData.gameResult.player_points
+    } : null
+  };
 
-    res.json({
-      success: true,
-      data: response,
-      meta: {
-        requestId: req.requestId,
-        timestamp: new Date().toISOString(),
-        performance: gameData.performance
-      }
-    });
-  } catch (error) {
-    errorHandler(error, req, res);
-  }
-});
+  res.json({
+    success: true,
+    data: response,
+    meta: {
+      timestamp: new Date().toISOString(),
+      performance: gameData.performance
+    }
+  });
+}));
 
 /**
  * GET /api/rounds
  * Get rounds list with pagination and filtering
  */
-router.get('/', validatePagination, validateDateRange([]), async (req, res) => {
-  try {
-    const serviceFactory = getServiceFactory();
-    const gameService = serviceFactory.getService('game');
+router.get('/', validatePagination, validateDateRange([]), asyncHandler(async (req, res) => {
+  const gameService = new GameService();
 
     // Extract and validate query parameters
     const pagination = {
@@ -105,36 +94,30 @@ router.get('/', validatePagination, validateDateRange([]), async (req, res) => {
       hasError: game.has_error
     }));
 
-    res.json({
-      success: true,
-      data: transformedData,
-      pagination: {
-        page: result.pagination.page,
-        limit: result.pagination.limit,
-        total: result.pagination.total,
-        totalPages: result.pagination.totalPages
-      },
-      meta: {
-        requestId: req.requestId,
-        timestamp: new Date().toISOString(),
-        filters: filters,
-        stats: result.meta?.stats
-      }
-    });
-  } catch (error) {
-    errorHandler(error, req, res);
-  }
-});
+  res.json({
+    success: true,
+    data: transformedData,
+    pagination: {
+      page: result.pagination.page,
+      limit: result.pagination.limit,
+      total: result.pagination.total,
+      totalPages: result.pagination.totalPages
+    },
+    meta: {
+      timestamp: new Date().toISOString(),
+      filters: filters,
+      stats: result.meta?.stats
+    }
+  });
+}));
 
 /**
  * GET /api/rounds/:roundId/states
  * Get state history for a specific round
  */
-router.get('/:roundId/states', validateRoundId, async (req, res) => {
-  try {
-    const { roundId } = req.params;
-    const serviceFactory = getServiceFactory();
-    const gameService = serviceFactory.getService('game');
+router.get('/:roundId/states', validateRoundId, asyncHandler(async (req, res) => {
+  const { roundId } = req.params;
+  const gameService = new GameService();
 
     const stateData = await gameService.getGameStateHistory(roundId);
 
@@ -153,30 +136,24 @@ router.get('/:roundId/states', validateRoundId, async (req, res) => {
       })) : []
     };
 
-    res.json({
-      success: true,
-      data: response,
-      meta: {
-        requestId: req.requestId,
-        timestamp: new Date().toISOString(),
-        summary: stateData.summary,
-        analysis: stateData.analysis
-      }
-    });
-  } catch (error) {
-    errorHandler(error, req, res);
-  }
-});
+  res.json({
+    success: true,
+    data: response,
+    meta: {
+      timestamp: new Date().toISOString(),
+      summary: stateData.summary,
+      analysis: stateData.analysis
+    }
+  });
+}));
 
 /**
  * GET /api/rounds/:roundId/monitor
  * Get API monitoring data for a specific round
  */
-router.get('/:roundId/monitor', validateRoundId, async (req, res) => {
-  try {
-    const { roundId } = req.params;
-    const serviceFactory = getServiceFactory();
-    const monitoringService = serviceFactory.getService('monitoring');
+router.get('/:roundId/monitor', validateRoundId, asyncHandler(async (req, res) => {
+  const { roundId } = req.params;
+  const monitoringService = new MonitoringService();
 
     const monitorData = await monitoringService.getApiMonitorData(roundId);
 
@@ -194,19 +171,15 @@ router.get('/:roundId/monitor', validateRoundId, async (req, res) => {
       }))
     };
 
-    res.json({
-      success: true,
-      data: response,
-      meta: {
-        requestId: req.requestId,
-        timestamp: new Date().toISOString(),
-        analysis: monitorData.analysis,
-        alerts: monitorData.alerts
-      }
-    });
-  } catch (error) {
-    errorHandler(error, req, res);
-  }
-});
+  res.json({
+    success: true,
+    data: response,
+    meta: {
+      timestamp: new Date().toISOString(),
+      analysis: monitorData.analysis,
+      alerts: monitorData.alerts
+    }
+  });
+}));
 
 module.exports = router;
