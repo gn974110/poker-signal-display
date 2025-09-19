@@ -7,51 +7,67 @@
           <el-card class="game-info-card">
             <template #header>
               <div class="card-header">
-                <span>遊戲詳情 - {{ gameDetail.title }}</span>
+                <span>遊戲詳情 - {{ getGameTypeText(gameDetail.gameType) || '載入中...' }}</span>
                 <el-space>
-                  <el-tag :type="getStatusType(gameDetail.status)" size="large">
+                  <el-tag :type="getStatusType(gameDetail.status)" size="large" v-if="gameDetail.status">
                     {{ getStatusText(gameDetail.status) }}
                   </el-tag>
-                  <el-button type="primary" size="small" @click="exportGameData">
+                  <el-button type="info" size="small" @click="handleRefresh" :loading="gameStore.loading.gameDetail">
+                    <el-icon><Refresh /></el-icon>
+                    刷新
+                  </el-button>
+                  <el-button type="primary" size="small" @click="exportGameData" :disabled="!gameDetail.id">
                     <el-icon><Download /></el-icon>
                     匯出數據
                   </el-button>
                 </el-space>
               </div>
             </template>
-            <el-row :gutter="20">
-              <el-col :span="8">
-                <el-descriptions :column="1" border>
-                  <el-descriptions-item label="遊戲ID">{{ gameDetail.id }}</el-descriptions-item>
-                  <el-descriptions-item label="遊戲類型">{{ gameDetail.gameType }}</el-descriptions-item>
-                  <el-descriptions-item label="開始時間">{{ gameDetail.startTime }}</el-descriptions-item>
-                  <el-descriptions-item label="結束時間">{{ gameDetail.endTime || '進行中' }}</el-descriptions-item>
-                </el-descriptions>
-              </el-col>
-              <el-col :span="8">
-                <el-descriptions :column="1" border>
-                  <el-descriptions-item label="玩家數量">{{ gameDetail.playerCount }}</el-descriptions-item>
-                  <el-descriptions-item label="當前輪次">{{ gameDetail.currentRound }}</el-descriptions-item>
-                  <el-descriptions-item label="底池">{{ gameDetail.pot }}</el-descriptions-item>
-                  <el-descriptions-item label="大盲注">{{ gameDetail.bigBlind }}</el-descriptions-item>
-                </el-descriptions>
-              </el-col>
-              <el-col :span="8">
-                <div class="game-stats">
-                  <el-statistic
-                    title="信號檢測數"
-                    :value="gameDetail.signalCount"
-                    suffix="個"
-                  />
-                  <el-statistic
-                    title="準確度"
-                    :value="gameDetail.accuracy"
-                    suffix="%"
-                    :precision="1"
-                  />
-                </div>
-              </el-col>
-            </el-row>
+            <div v-if="gameStore.errors.gameDetail" style="margin-bottom: 16px">
+              <el-alert
+                title="載入遊戲詳情錯誤"
+                :description="gameStore.errors.gameDetail"
+                type="error"
+                show-icon
+                closable
+                @close="gameStore.clearError('gameDetail')"
+              />
+            </div>
+            <div v-loading="gameStore.loading.gameDetail">
+              <el-row :gutter="20">
+                <el-col :span="8">
+                  <el-descriptions :column="1" border>
+                    <el-descriptions-item label="遊戲ID">{{ gameDetail.id || '－' }}</el-descriptions-item>
+                    <el-descriptions-item label="遊戲類型">{{ getGameTypeText(gameDetail.gameType) || '－' }}</el-descriptions-item>
+                    <el-descriptions-item label="創建時間">{{ formatDate(gameDetail.createdAt) || '－' }}</el-descriptions-item>
+                    <el-descriptions-item label="更新時間">{{ formatDate(gameDetail.updatedAt) || '進行中' }}</el-descriptions-item>
+                  </el-descriptions>
+                </el-col>
+                <el-col :span="8">
+                  <el-descriptions :column="1" border>
+                    <el-descriptions-item label="玩家數量">{{ gameDetail.playerCount || 0 }}</el-descriptions-item>
+                    <el-descriptions-item label="底池">{{ formatChips(gameDetail.totalPot) }}元</el-descriptions-item>
+                    <el-descriptions-item label="狀態">{{ getStatusText(gameDetail.status) || '－' }}</el-descriptions-item>
+                    <el-descriptions-item label="持續時間">{{ gameDetail.createdAt && gameDetail.updatedAt ? calculateDuration(gameDetail.createdAt, gameDetail.updatedAt) : '－' }}</el-descriptions-item>
+                  </el-descriptions>
+                </el-col>
+                <el-col :span="8">
+                  <div class="game-stats">
+                    <el-statistic
+                      title="信號檢測數"
+                      :value="signalTypeStats.reduce((sum, stat) => sum + stat.count, 0)"
+                      suffix="個"
+                    />
+                    <el-statistic
+                      title="平均準確度"
+                      :value="signalTypeStats.length > 0 ? (signalTypeStats.reduce((sum, stat) => sum + stat.accuracy, 0) / signalTypeStats.length) : 0"
+                      suffix="%"
+                      :precision="1"
+                    />
+                  </div>
+                </el-col>
+              </el-row>
+            </div>
           </el-card>
         </el-col>
       </el-row>
@@ -207,32 +223,22 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Download, Refresh } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import Layout from '@/components/Layout.vue'
+import { useGameStore } from '@/store/game'
 
 const route = useRoute()
 const router = useRouter()
-const loading = ref(false)
+const gameStore = useGameStore()
+
 const signalMonitoring = ref(false)
 const actionPage = ref(1)
 
-const gameDetail = ref({
-  id: '',
-  title: '',
-  gameType: '',
-  status: '',
-  startTime: '',
-  endTime: '',
-  currentRound: 0,
-  pot: 0,
-  bigBlind: 0,
-  playerCount: 0,
-  signalCount: 0,
-  accuracy: 0,
-  players: []
-})
+// Use computed property from gameStore
+const gameDetail = computed(() => gameStore.currentGame || {})
 
 const recentSignals = ref([])
 const signalTypeStats = ref([])
@@ -246,131 +252,199 @@ const paginatedActions = computed(() => {
 
 let signalInterval = null
 
-const handleRefresh = () => {
-  loadGameDetail()
+const handleRefresh = async () => {
+  gameStore.clearAllErrors()
+  await loadGameDetail()
 }
 
 const loadGameDetail = async () => {
-  loading.value = true
   try {
     const gameId = route.params.id
     console.log('Loading game detail for ID:', gameId)
 
-    // TODO: Implement actual API call
-    // Mock data for now
-    gameDetail.value = {
-      id: gameId,
-      title: `德州撲克 - 桌${gameId.slice(-1)}`,
-      gameType: '德州撲克',
-      status: 'active',
-      startTime: '2025-09-19 14:30:00',
-      endTime: '',
-      currentRound: 15,
-      pot: 2500,
-      bigBlind: 100,
-      playerCount: 6,
-      signalCount: 34,
-      accuracy: 87.5,
-      players: [
-        {
-          position: 1,
-          name: '玩家001',
-          chips: 15000,
-          status: '等待',
-          lastAction: 'Call',
-          signalCount: 8
-        },
-        {
-          position: 2,
-          name: '玩家002',
-          chips: 12500,
-          status: '行動中',
-          lastAction: 'Raise',
-          signalCount: 6
-        }
-      ]
-    }
+    // Fetch game detail from store
+    await gameStore.fetchGameDetail(gameId)
 
-    signalTypeStats.value = [
-      { type: '下注信號', count: 12, accuracy: 85 },
-      { type: '棄牌信號', count: 8, accuracy: 92 },
-      { type: '詐唬信號', count: 6, accuracy: 78 },
-      { type: '強牌信號', count: 8, accuracy: 88 }
-    ]
+    // Load additional mock data for signals and actions
+    // TODO: Replace with actual API calls when available
+    loadMockSignalData()
 
-    recentSignals.value = [
-      {
-        id: 1,
-        type: '下注信號',
-        player: '玩家002',
-        confidence: 89,
-        timestamp: '16:45:23',
-        description: '檢測到典型的強牌下注模式'
-      },
-      {
-        id: 2,
-        type: '詐唬信號',
-        player: '玩家001',
-        confidence: 76,
-        timestamp: '16:44:15',
-        description: '疑似詐唬行為，注意觀察'
-      }
-    ]
-
-    gameActions.value = [
-      {
-        round: 15,
-        timestamp: '16:45:23',
-        player: '玩家002',
-        action: 'Raise',
-        amount: 500,
-        signal: '下注信號',
-        description: '加注到500'
-      },
-      {
-        round: 15,
-        timestamp: '16:44:58',
-        player: '玩家001',
-        action: 'Call',
-        amount: 200,
-        signal: null,
-        description: '跟注200'
-      }
-    ]
   } catch (error) {
     console.error('Failed to load game detail:', error)
-  } finally {
-    loading.value = false
+    ElMessage.error('載入遊戲詳情失敗')
   }
 }
 
-const refreshPlayers = () => {
-  // TODO: Refresh player data
-  console.log('Refreshing player data')
+const loadMockSignalData = () => {
+  // Mock signal data - replace with actual API calls
+  signalTypeStats.value = [
+    { type: '下注信號', count: 12, accuracy: 85 },
+    { type: '棄牌信號', count: 8, accuracy: 92 },
+    { type: '詐唬信號', count: 6, accuracy: 78 },
+    { type: '強牌信號', count: 8, accuracy: 88 }
+  ]
+
+  recentSignals.value = [
+    {
+      id: 1,
+      type: '下注信號',
+      player: '玩家002',
+      confidence: 89,
+      timestamp: formatTime(new Date()),
+      description: '檢測到典型的強牌下注模式'
+    },
+    {
+      id: 2,
+      type: '詐唬信號',
+      player: '玩家001',
+      confidence: 76,
+      timestamp: formatTime(new Date(Date.now() - 60000)),
+      description: '疑似詐唬行為，注意觀察'
+    }
+  ]
+
+  gameActions.value = [
+    {
+      round: 15,
+      timestamp: formatTime(new Date()),
+      player: '玩家002',
+      action: 'Raise',
+      amount: 500,
+      signal: '下注信號',
+      description: '加注到500'
+    },
+    {
+      round: 15,
+      timestamp: formatTime(new Date(Date.now() - 30000)),
+      player: '玩家001',
+      action: 'Call',
+      amount: 200,
+      signal: null,
+      description: '跟注200'
+    }
+  ]
+}
+
+const refreshPlayers = async () => {
+  try {
+    await loadGameDetail()
+    ElMessage.success('玩家資訊已更新')
+  } catch (error) {
+    ElMessage.error('更新玩家資訊失敗')
+  }
 }
 
 const viewPlayerSignals = (player) => {
-  // TODO: Show player signal analysis
+  // TODO: Show player signal analysis in a dialog or navigate to detailed view
+  ElMessage.info(`查看 ${player.name} 的信號分析功能開發中...`)
   console.log('View signals for player:', player.name)
 }
 
 const toggleSignalMonitoring = (enabled) => {
   if (enabled) {
     signalInterval = setInterval(() => {
-      // TODO: Poll for new signals
+      // TODO: Poll for new signals from API
       console.log('Checking for new signals...')
+      // Simulate adding new signals
+      if (Math.random() > 0.7) {
+        const newSignal = {
+          id: Date.now(),
+          type: ['下注信號', '棄牌信號', '詐唬信號', '強牌信號'][Math.floor(Math.random() * 4)],
+          player: `玩家${Math.floor(Math.random() * 6) + 1}`,
+          confidence: Math.floor(Math.random() * 30) + 70,
+          timestamp: formatTime(new Date()),
+          description: '實時檢測到的信號'
+        }
+        recentSignals.value.unshift(newSignal)
+        if (recentSignals.value.length > 10) {
+          recentSignals.value.pop()
+        }
+      }
     }, 5000)
+    ElMessage.success('信號監控已開啟')
   } else {
     if (signalInterval) {
       clearInterval(signalInterval)
       signalInterval = null
     }
+    ElMessage.info('信號監控已關閉')
   }
 }
 
 const exportGameData = () => {
-  // TODO: Implement export functionality
-  console.log('Export game data')
+  try {
+    if (!gameDetail.value.id) {
+      ElMessage.warning('沒有可匯出的遊戲數據')
+      return
+    }
+
+    // Create comprehensive game report
+    const reportData = {
+      gameInfo: gameDetail.value,
+      signals: recentSignals.value,
+      signalStats: signalTypeStats.value,
+      actions: gameActions.value
+    }
+
+    // Create CSV content
+    const csvContent = createGameReportCSV(reportData)
+
+    // Download file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+    link.setAttribute('download', `game_${gameDetail.value.id}_report_${new Date().toISOString().split('T')[0]}.csv`)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    ElMessage.success('遊戲數據已匯出')
+  } catch (error) {
+    console.error('Export failed:', error)
+    ElMessage.error('匯出失敗')
+  }
+}
+
+const createGameReportCSV = (data) => {
+  const sections = []
+
+  // Game info
+  sections.push('遊戲基本資訊')
+  sections.push('項目,內容')
+  sections.push(`遊戲ID,${data.gameInfo.id}`)
+  sections.push(`遊戲類型,${getGameTypeText(data.gameInfo.gameType)}`)
+  sections.push(`狀態,${getStatusText(data.gameInfo.status)}`)
+  sections.push(`創建時間,${formatDate(data.gameInfo.createdAt)}`)
+  sections.push(`玩家數量,${data.gameInfo.playerCount}`)
+  sections.push(`底池,${data.gameInfo.totalPot}`)
+  sections.push('')
+
+  // Signal statistics
+  sections.push('信號統計')
+  sections.push('信號類型,數量,準確度')
+  data.signalStats.forEach(stat => {
+    sections.push(`${stat.type},${stat.count},${stat.accuracy}%`)
+  })
+  sections.push('')
+
+  // Recent signals
+  sections.push('最近信號')
+  sections.push('時間,類型,玩家,信心度,描述')
+  data.signals.forEach(signal => {
+    sections.push(`${signal.timestamp},${signal.type},${signal.player},${signal.confidence}%,${signal.description}`)
+  })
+  sections.push('')
+
+  // Game actions
+  sections.push('遊戲動作')
+  sections.push('時間,玩家,動作,金額,信號,描述')
+  data.actions.forEach(action => {
+    sections.push(`${action.timestamp},${action.player},${action.action},${action.amount || ''},${action.signal || ''},${action.description}`)
+  })
+
+  return sections.join('\n')
 }
 
 const handleActionPageChange = (page) => {
@@ -381,7 +455,7 @@ const handleActionPageChange = (page) => {
 const getStatusType = (status) => {
   const types = {
     'active': 'success',
-    'finished': 'info',
+    'completed': 'info',
     'paused': 'warning'
   }
   return types[status] || 'info'
@@ -390,10 +464,19 @@ const getStatusType = (status) => {
 const getStatusText = (status) => {
   const texts = {
     'active': '進行中',
-    'finished': '已結束',
+    'completed': '已完成',
     'paused': '暫停'
   }
   return texts[status] || status
+}
+
+const getGameTypeText = (type) => {
+  const types = {
+    'texas': '德州撲克',
+    'omaha': '奧馬哈',
+    'seven-card': '七張牌'
+  }
+  return types[type] || type
 }
 
 const getPlayerStatusType = (status) => {
@@ -433,8 +516,39 @@ const getAccuracyColor = (accuracy) => {
 }
 
 const formatChips = (amount) => {
+  if (!amount) return '0'
   return new Intl.NumberFormat('zh-TW').format(amount)
 }
+
+const formatDate = (date) => {
+  if (!date) return ''
+  return new Date(date).toLocaleString('zh-TW')
+}
+
+const formatTime = (date) => {
+  return date.toLocaleTimeString('zh-TW', { hour12: false })
+}
+
+const calculateDuration = (startTime, endTime) => {
+  if (!startTime || !endTime) return ''
+
+  const start = new Date(startTime)
+  const end = new Date(endTime)
+  const diffMs = end - start
+  const diffMins = Math.floor(diffMs / 60000)
+
+  const hours = Math.floor(diffMins / 60)
+  const minutes = diffMins % 60
+
+  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`
+}
+
+// Watch for route changes to load different game details
+watch(() => route.params.id, (newId) => {
+  if (newId) {
+    loadGameDetail()
+  }
+}, { immediate: false })
 
 onMounted(() => {
   loadGameDetail()

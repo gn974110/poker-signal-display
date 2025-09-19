@@ -3,10 +3,14 @@
     <div class="home-container">
       <el-row :gutter="20">
         <el-col :span="24">
-          <el-card class="welcome-card">
+          <el-card class="welcome-card" v-loading="gameStore.loading.stats">
             <template #header>
               <div class="card-header">
                 <span>歡迎使用撲克信號顯示系統</span>
+                <el-button size="small" @click="handleRefresh" :loading="gameStore.isLoading">
+                  <el-icon><Refresh /></el-icon>
+                  刷新
+                </el-button>
               </div>
             </template>
             <div class="welcome-content">
@@ -14,25 +18,38 @@
                 <el-col :span="16">
                   <p>此系統用於監控和分析撲克遊戲中的信號數據，提供實時的信號顯示和統計分析功能。</p>
                   <el-space>
-                    <el-button type="primary" @click="navigateToSignals">
-                      查看信號
+                    <el-button type="primary" @click="navigateToSearch">
+                      <el-icon><Search /></el-icon>
+                      遊戲搜尋
                     </el-button>
-                    <el-button type="success" @click="navigateToAnalysis">
+                    <el-button type="success" @click="navigateToStats">
+                      <el-icon><DataAnalysis /></el-icon>
                       數據分析
+                    </el-button>
+                    <el-button type="info" @click="navigateToHistory">
+                      <el-icon><Clock /></el-icon>
+                      遊戲歷史
                     </el-button>
                   </el-space>
                 </el-col>
                 <el-col :span="8">
                   <div class="stats-preview">
                     <el-statistic
-                      title="活躍信號"
-                      :value="statistics?.activeSignals || 0"
-                      suffix="個"
+                      title="總遊戲數"
+                      :value="gameStore.stats.totalGames"
+                      suffix="場"
                     />
                     <el-statistic
-                      title="總遊戲數"
-                      :value="statistics?.totalGames || 0"
-                      suffix="場"
+                      title="平均底池"
+                      :value="gameStore.stats.averagePot"
+                      :precision="2"
+                      suffix="元"
+                    />
+                    <el-statistic
+                      title="勝率"
+                      :value="gameStore.stats.winRate"
+                      :precision="1"
+                      suffix="%"
                     />
                   </div>
                 </el-col>
@@ -47,30 +64,34 @@
           <el-card>
             <template #header>
               <div class="card-header">
-                <span>系統狀態</span>
+                <span>活躍遊戲</span>
+                <el-badge :value="gameStore.activeGames.length" type="primary" />
               </div>
             </template>
-            <div class="status-info">
-              <el-row :gutter="20">
-                <el-col :span="12">
-                  <div class="status-item">
-                    <el-text type="success" size="large">
-                      <el-icon><CircleCheck /></el-icon>
-                      後端服務
-                    </el-text>
-                    <el-text size="small" type="info">正常運行</el-text>
+            <div class="active-games" v-loading="gameStore.loading.games">
+              <el-empty v-if="gameStore.activeGames.length === 0" description="目前沒有活躍遊戲">
+                <el-button type="primary" @click="navigateToSearch">開始搜尋遊戲</el-button>
+              </el-empty>
+              <div v-else class="game-list">
+                <div
+                  v-for="game in gameStore.activeGames.slice(0, 5)"
+                  :key="game.id"
+                  class="game-item"
+                  @click="viewGameDetail(game)"
+                >
+                  <div class="game-info">
+                    <el-text class="game-title">{{ game.gameType || '撲克遊戲' }}</el-text>
+                    <el-text size="small" type="info">{{ formatDate(game.createdAt) }}</el-text>
                   </div>
-                </el-col>
-                <el-col :span="12">
-                  <div class="status-item">
-                    <el-text type="success" size="large">
-                      <el-icon><CircleCheck /></el-icon>
-                      數據庫連接
-                    </el-text>
-                    <el-text size="small" type="info">連接正常</el-text>
+                  <div class="game-stats">
+                    <el-tag size="small" type="success">進行中</el-tag>
+                    <el-text size="small">底池: {{ game.totalPot || 0 }}元</el-text>
                   </div>
-                </el-col>
-              </el-row>
+                </div>
+                <el-button v-if="gameStore.activeGames.length > 5" text type="primary" @click="navigateToSearch">
+                  查看全部 {{ gameStore.activeGames.length }} 個活躍遊戲
+                </el-button>
+              </div>
             </div>
           </el-card>
         </el-col>
@@ -79,18 +100,54 @@
           <el-card>
             <template #header>
               <div class="card-header">
-                <span>最近更新</span>
+                <span>最近遊戲</span>
+                <el-button size="small" text @click="navigateToHistory">查看更多</el-button>
               </div>
             </template>
-            <div class="recent-updates">
-              <el-text v-if="lastUpdateTime" type="info">
-                最後更新時間: {{ formatDate(lastUpdateTime) }}
-              </el-text>
-              <el-text v-else type="info">
-                暫無更新記錄
-              </el-text>
+            <div class="recent-games" v-loading="gameStore.loading.games">
+              <el-empty v-if="gameStore.latestGames.length === 0" description="暫無遊戲記錄">
+                <el-button type="primary" @click="navigateToSearch">開始搜尋遊戲</el-button>
+              </el-empty>
+              <div v-else class="game-list">
+                <div
+                  v-for="game in gameStore.latestGames.slice(0, 5)"
+                  :key="game.id"
+                  class="game-item"
+                  @click="viewGameDetail(game)"
+                >
+                  <div class="game-info">
+                    <el-text class="game-title">{{ game.gameType || '撲克遊戲' }}</el-text>
+                    <el-text size="small" type="info">{{ formatDate(game.createdAt) }}</el-text>
+                  </div>
+                  <div class="game-stats">
+                    <el-tag
+                      size="small"
+                      :type="getStatusType(game.status)"
+                    >
+                      {{ getStatusText(game.status) }}
+                    </el-tag>
+                    <el-text size="small">底池: {{ game.totalPot || 0 }}元</el-text>
+                  </div>
+                </div>
+              </div>
             </div>
           </el-card>
+        </el-col>
+      </el-row>
+
+      <el-row :gutter="20" style="margin-top: 20px;" v-if="gameStore.hasErrors">
+        <el-col :span="24">
+          <el-alert
+            v-for="(error, key) in gameStore.errors"
+            :key="key"
+            v-if="error"
+            :title="`${key}錯誤`"
+            :description="error"
+            type="error"
+            show-icon
+            closable
+            @close="gameStore.clearError(key)"
+          />
         </el-col>
       </el-row>
     </div>
@@ -98,43 +155,48 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { CircleCheck } from '@element-plus/icons-vue'
+import { Refresh, Search, DataAnalysis, Clock } from '@element-plus/icons-vue'
 import Layout from '@/components/Layout.vue'
-import { useSignalStore } from '@/store/signal'
-import { useAppStore } from '@/store/app'
+import { useGameStore } from '@/store/game'
 
 const router = useRouter()
-const signalStore = useSignalStore()
-const appStore = useAppStore()
+const gameStore = useGameStore()
 
-const statistics = ref(null)
-
-const lastUpdateTime = computed(() => signalStore.lastUpdateTime)
-
-const navigateToSignals = () => {
-  router.push('/signals')
+const navigateToSearch = () => {
+  router.push('/search')
 }
 
-const navigateToAnalysis = () => {
-  router.push('/analysis')
+const navigateToStats = () => {
+  router.push('/stats')
 }
 
-const loadStatistics = async () => {
+const navigateToHistory = () => {
+  router.push('/history')
+}
+
+const viewGameDetail = (game) => {
+  router.push(`/game/${game.id}`)
+}
+
+const loadData = async () => {
   try {
-    appStore.setLoading(true)
-    statistics.value = await signalStore.fetchStatistics()
+    // Fetch game list if not already loaded or needs refresh
+    if (gameStore.gameList.length === 0 || gameStore.needsRefresh) {
+      await gameStore.fetchGameList()
+    }
+
+    // Fetch statistics
+    await gameStore.fetchStats()
   } catch (error) {
-    appStore.setError('載入統計數據失敗')
-    console.error('Failed to load statistics:', error)
-  } finally {
-    appStore.setLoading(false)
+    console.error('Failed to load dashboard data:', error)
   }
 }
 
 const handleRefresh = async () => {
-  await loadStatistics()
+  gameStore.clearAllErrors()
+  await loadData()
 }
 
 const formatDate = (date) => {
@@ -142,8 +204,26 @@ const formatDate = (date) => {
   return new Date(date).toLocaleString('zh-TW')
 }
 
+const getStatusType = (status) => {
+  const types = {
+    'active': 'success',
+    'completed': 'info',
+    'paused': 'warning'
+  }
+  return types[status] || 'info'
+}
+
+const getStatusText = (status) => {
+  const texts = {
+    'active': '進行中',
+    'completed': '已完成',
+    'paused': '暫停'
+  }
+  return texts[status] || status
+}
+
 onMounted(() => {
-  loadStatistics()
+  loadData()
 })
 </script>
 
@@ -175,19 +255,78 @@ onMounted(() => {
   text-align: center;
 }
 
-.status-info {
-  padding: 20px 0;
+.active-games,
+.recent-games {
+  min-height: 200px;
 }
 
-.status-item {
+.game-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  text-align: center;
+  gap: 12px;
 }
 
-.recent-updates {
-  padding: 20px 0;
-  text-align: center;
+.game-item {
+  padding: 16px;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: var(--el-bg-color);
+}
+
+.game-item:hover {
+  border-color: var(--el-color-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.game-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.game-title {
+  font-weight: 600;
+}
+
+.game-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .home-container {
+    padding: 0 10px;
+  }
+
+  .welcome-content {
+    padding: 10px 0;
+  }
+
+  .stats-preview {
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 10px;
+  }
+
+  .game-item {
+    padding: 12px;
+  }
+
+  .game-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .game-stats {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
 }
 </style>

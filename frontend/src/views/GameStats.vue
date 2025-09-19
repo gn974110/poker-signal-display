@@ -8,7 +8,11 @@
               <div class="card-header">
                 <span>統計分析</span>
                 <el-space>
-                  <el-button type="primary" size="small" @click="generateReport">
+                  <el-button type="info" size="small" @click="handleRefresh" :loading="gameStore.loading.stats">
+                    <el-icon><Refresh /></el-icon>
+                    刷新
+                  </el-button>
+                  <el-button type="primary" size="small" @click="generateReport" :disabled="gameStore.stats.totalGames === 0">
                     <el-icon><Document /></el-icon>
                     生成報告
                   </el-button>
@@ -50,8 +54,25 @@
         </el-col>
       </el-row>
 
+      <!-- Error display -->
+      <el-row :gutter="20" style="margin-top: 20px;" v-if="gameStore.hasErrors">
+        <el-col :span="24">
+          <el-alert
+            v-for="(error, key) in gameStore.errors"
+            :key="key"
+            v-if="error"
+            :title="`載入${key}錯誤`"
+            :description="error"
+            type="error"
+            show-icon
+            closable
+            @close="gameStore.clearError(key)"
+          />
+        </el-col>
+      </el-row>
+
       <!-- 統計總覽 -->
-      <el-row :gutter="20" style="margin-top: 20px;">
+      <el-row :gutter="20" style="margin-top: 20px;" v-loading="gameStore.loading.stats">
         <el-col :span="6">
           <el-card class="stat-card">
             <el-statistic
@@ -70,9 +91,10 @@
         <el-col :span="6">
           <el-card class="stat-card">
             <el-statistic
-              title="總玩家數"
-              :value="statsData.totalPlayers"
-              suffix="人"
+              title="總底池"
+              :value="statsData.totalPot"
+              suffix="元"
+              :precision="0"
             >
               <template #prefix>
                 <el-icon style="color: #67c23a">
@@ -85,9 +107,10 @@
         <el-col :span="6">
           <el-card class="stat-card">
             <el-statistic
-              title="平均遊戲時長"
-              :value="statsData.avgDuration"
-              suffix="分鐘"
+              title="平均底池"
+              :value="statsData.averagePot"
+              suffix="元"
+              :precision="2"
             >
               <template #prefix>
                 <el-icon style="color: #e6a23c">
@@ -100,8 +123,8 @@
         <el-col :span="6">
           <el-card class="stat-card">
             <el-statistic
-              title="活躍度"
-              :value="statsData.activityRate"
+              title="勝率"
+              :value="statsData.winRate"
               suffix="%"
               :precision="1"
             >
@@ -163,40 +186,24 @@
               <div class="card-header">
                 <span>詳細統計</span>
                 <el-tabs v-model="activeTab" @tab-change="handleTabChange">
-                  <el-tab-pane label="玩家統計" name="players" />
-                  <el-tab-pane label="遊戲統計" name="games" />
-                  <el-tab-pane label="信號統計" name="signals" />
+                  <el-tab-pane label="遊戲類型分析" name="games" />
+                  <el-tab-pane label="遊戲詳情" name="details" />
+                  <el-tab-pane label="時間趨勢" name="trends" />
                 </el-tabs>
               </div>
             </template>
 
-            <!-- 玩家統計表格 -->
-            <div v-if="activeTab === 'players'">
-              <el-table :data="playerStats" v-loading="loading">
-                <el-table-column prop="playerId" label="玩家ID" width="120" />
-                <el-table-column prop="playerName" label="玩家名稱" />
-                <el-table-column prop="gamesPlayed" label="參與遊戲" width="100" />
-                <el-table-column prop="winRate" label="勝率" width="100">
-                  <template #default="{ row }">
-                    {{ row.winRate }}%
-                  </template>
-                </el-table-column>
-                <el-table-column prop="avgDuration" label="平均時長" width="120">
-                  <template #default="{ row }">
-                    {{ row.avgDuration }}分鐘
-                  </template>
-                </el-table-column>
-                <el-table-column prop="lastPlayed" label="最後遊戲" width="180" />
-              </el-table>
-            </div>
-
-            <!-- 遊戲統計表格 -->
+            <!-- 遊戲類型統計表格 -->
             <div v-if="activeTab === 'games'">
-              <el-table :data="gameTypeStats" v-loading="loading">
+              <el-table :data="gameTypeStats" v-loading="gameStore.loading.stats" empty-text="沒有統計數據">
                 <el-table-column prop="gameType" label="遊戲類型" />
                 <el-table-column prop="count" label="遊戲數量" width="120" />
                 <el-table-column prop="avgPlayers" label="平均玩家數" width="120" />
-                <el-table-column prop="avgDuration" label="平均時長" width="120" />
+                <el-table-column prop="avgPot" label="平均底池" width="120">
+                  <template #default="{ row }">
+                    {{ row.avgPot }}元
+                  </template>
+                </el-table-column>
                 <el-table-column prop="popularity" label="受歡迎度" width="120">
                   <template #default="{ row }">
                     <el-progress :percentage="row.popularity" :stroke-width="8" />
@@ -205,26 +212,36 @@
               </el-table>
             </div>
 
-            <!-- 信號統計表格 -->
-            <div v-if="activeTab === 'signals'">
-              <el-table :data="signalStats" v-loading="loading">
-                <el-table-column prop="signalType" label="信號類型" />
-                <el-table-column prop="count" label="觸發次數" width="120" />
-                <el-table-column prop="successRate" label="成功率" width="100">
+            <!-- 遊戲詳情表格 -->
+            <div v-if="activeTab === 'details'">
+              <el-table :data="detailedGameStats" v-loading="gameStore.loading.games" empty-text="沒有遊戲數據">
+                <el-table-column prop="id" label="遊戲ID" width="120" />
+                <el-table-column prop="gameType" label="類型" width="120" />
+                <el-table-column prop="createdAt" label="創建時間" width="180" />
+                <el-table-column prop="status" label="狀態" width="100" />
+                <el-table-column prop="playerCount" label="玩家數" width="100" />
+                <el-table-column prop="totalPot" label="底池" width="100">
                   <template #default="{ row }">
-                    {{ row.successRate }}%
+                    {{ row.totalPot }}元
                   </template>
                 </el-table-column>
-                <el-table-column prop="avgAccuracy" label="平均準確度" width="120">
+                <el-table-column prop="duration" label="持續時間" width="120" />
+              </el-table>
+            </div>
+
+            <!-- 時間趨勢表格 -->
+            <div v-if="activeTab === 'trends'">
+              <el-table :data="gamesOverTimeStats" v-loading="gameStore.loading.stats" empty-text="沒有趨勢數據">
+                <el-table-column prop="date" label="日期" width="120" />
+                <el-table-column prop="count" label="遊戲數量" width="120" />
+                <el-table-column label="趨勢圖" min-width="200">
                   <template #default="{ row }">
-                    {{ row.avgAccuracy }}%
-                  </template>
-                </el-table-column>
-                <el-table-column prop="trend" label="趨勢" width="100">
-                  <template #default="{ row }">
-                    <el-tag :type="getTrendType(row.trend)">
-                      {{ row.trend }}
-                    </el-tag>
+                    <el-progress
+                      :percentage="Math.min(100, (row.count / Math.max(...gamesOverTimeStats.map(g => g.count))) * 100)"
+                      :stroke-width="12"
+                      :show-text="false"
+                    />
+                    <el-text size="small" style="margin-left: 10px;">{{ row.count }} 場</el-text>
                   </template>
                 </el-table-column>
               </el-table>
@@ -237,14 +254,19 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import {
-  Trophy, User, Clock, TrendCharts, PieChart, Document
+  Trophy, User, Clock, TrendCharts, PieChart, Document, Refresh
 } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
 import Layout from '@/components/Layout.vue'
+import { useGameStore } from '@/store/game'
 
-const loading = ref(false)
-const activeTab = ref('players')
+const route = useRoute()
+const gameStore = useGameStore()
+
+const activeTab = ref('games')
 
 const statsFilter = reactive({
   period: 'month',
@@ -252,102 +274,173 @@ const statsFilter = reactive({
   gameType: ''
 })
 
-const statsData = ref({
-  totalGames: 0,
-  totalPlayers: 0,
-  avgDuration: 0,
-  activityRate: 0
+// Computed properties from gameStore
+const statsData = computed(() => gameStore.stats)
+
+const gameTypeStats = computed(() => {
+  return Object.entries(gameStore.gamesByType).map(([type, count]) => {
+    const games = gameStore.gameList.filter(game => game.gameType === type)
+    const avgPlayers = games.length > 0
+      ? games.reduce((sum, game) => sum + (game.playerCount || 0), 0) / games.length
+      : 0
+    const avgPot = games.length > 0
+      ? games.reduce((sum, game) => sum + (game.totalPot || 0), 0) / games.length
+      : 0
+    const popularity = gameStore.stats.totalGames > 0
+      ? Math.round((count / gameStore.stats.totalGames) * 100)
+      : 0
+
+    return {
+      gameType: getGameTypeText(type),
+      count,
+      avgPlayers: Number(avgPlayers.toFixed(1)),
+      avgPot: Number(avgPot.toFixed(2)),
+      popularity
+    }
+  })
 })
 
-const playerStats = ref([])
-const gameTypeStats = ref([])
-const signalStats = ref([])
+const gamesOverTimeStats = computed(() => gameStore.stats.gamesOverTime || [])
 
-const handleRefresh = () => {
-  loadStats()
+const detailedGameStats = computed(() => {
+  return gameStore.gameList.map(game => ({
+    id: game.id,
+    gameType: getGameTypeText(game.gameType),
+    createdAt: formatDate(game.createdAt),
+    status: getStatusText(game.status),
+    playerCount: game.playerCount || 0,
+    totalPot: game.totalPot || 0,
+    duration: calculateDuration(game.createdAt, game.updatedAt)
+  }))
+})
+
+const handleRefresh = async () => {
+  gameStore.clearAllErrors()
+  await loadStats()
 }
 
 const loadStats = async () => {
-  loading.value = true
   try {
-    // TODO: Implement actual API calls
-    console.log('Loading stats with filter:', statsFilter)
+    // Update filters based on period selection
+    const filters = {}
 
-    // Mock data
-    statsData.value = {
-      totalGames: 156,
-      totalPlayers: 48,
-      avgDuration: 127,
-      activityRate: 78.5
+    if (statsFilter.gameType) {
+      filters.gameType = statsFilter.gameType
     }
 
-    playerStats.value = [
-      {
-        playerId: 'P001',
-        playerName: '玩家001',
-        gamesPlayed: 23,
-        winRate: 64.2,
-        avgDuration: 145,
-        lastPlayed: '2025-09-19 16:30:00'
-      },
-      {
-        playerId: 'P002',
-        playerName: '玩家002',
-        gamesPlayed: 18,
-        winRate: 52.8,
-        avgDuration: 112,
-        lastPlayed: '2025-09-19 15:45:00'
-      }
-    ]
+    // Handle period filtering
+    if (statsFilter.period !== 'custom') {
+      const now = new Date()
+      let startDate = new Date()
 
-    gameTypeStats.value = [
-      {
-        gameType: '德州撲克',
-        count: 89,
-        avgPlayers: 5.2,
-        avgDuration: 134,
-        popularity: 85
-      },
-      {
-        gameType: '奧馬哈',
-        count: 45,
-        avgPlayers: 4.8,
-        avgDuration: 98,
-        popularity: 60
+      switch (statsFilter.period) {
+        case 'today':
+          startDate.setHours(0, 0, 0, 0)
+          break
+        case 'week':
+          startDate.setDate(now.getDate() - 7)
+          break
+        case 'month':
+          startDate.setMonth(now.getMonth() - 1)
+          break
+        case 'quarter':
+          startDate.setMonth(now.getMonth() - 3)
+          break
       }
-    ]
 
-    signalStats.value = [
-      {
-        signalType: '下注信號',
-        count: 234,
-        successRate: 87.5,
-        avgAccuracy: 92.3,
-        trend: '上升'
-      },
-      {
-        signalType: '棄牌信號',
-        count: 156,
-        successRate: 78.2,
-        avgAccuracy: 85.7,
-        trend: '穩定'
-      }
-    ]
+      filters.dateRange = [startDate, now]
+    } else if (statsFilter.customRange && statsFilter.customRange.length === 2) {
+      filters.dateRange = statsFilter.customRange.map(date => new Date(date))
+    }
+
+    // Update store filters if any
+    if (Object.keys(filters).length > 0) {
+      gameStore.updateFilters(filters)
+    }
+
+    // Fetch games if needed
+    if (gameStore.gameList.length === 0 || gameStore.needsRefresh) {
+      await gameStore.fetchGameList(filters)
+    }
+
+    // Fetch stats
+    await gameStore.fetchStats()
+
   } catch (error) {
     console.error('Failed to load stats:', error)
-  } finally {
-    loading.value = false
+    ElMessage.error('載入統計數據失敗')
   }
 }
 
 const handleTabChange = (tabName) => {
   console.log('Tab changed to:', tabName)
-  // Load specific data for the tab if needed
+  // Additional logic for tab changes if needed
 }
 
 const generateReport = () => {
-  // TODO: Implement report generation
-  console.log('Generate report')
+  try {
+    // Generate comprehensive report
+    const reportData = {
+      period: statsFilter.period,
+      totalGames: gameStore.stats.totalGames,
+      totalPot: gameStore.stats.totalPot,
+      averagePot: gameStore.stats.averagePot,
+      winRate: gameStore.stats.winRate,
+      gamesByType: gameStore.gamesByType,
+      gamesOverTime: gameStore.stats.gamesOverTime,
+      detailedGames: detailedGameStats.value
+    }
+
+    // Create CSV content
+    const csvContent = createReportCSV(reportData)
+
+    // Download file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+    link.setAttribute('download', `game_statistics_${new Date().toISOString().split('T')[0]}.csv`)
+    link.style.visibility = 'hidden'
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    ElMessage.success('統計報告已生成並下載')
+  } catch (error) {
+    console.error('Report generation failed:', error)
+    ElMessage.error('報告生成失敗')
+  }
+}
+
+const createReportCSV = (data) => {
+  const sections = []
+
+  // Summary section
+  sections.push('統計摘要')
+  sections.push('項目,數值')
+  sections.push(`總遊戲數,${data.totalGames}`)
+  sections.push(`總底池,${data.totalPot}`)
+  sections.push(`平均底池,${data.averagePot.toFixed(2)}`)
+  sections.push(`勝率,${data.winRate.toFixed(1)}%`)
+  sections.push('')
+
+  // Game type distribution
+  sections.push('遊戲類型分佈')
+  sections.push('類型,數量,比例')
+  Object.entries(data.gamesByType).forEach(([type, count]) => {
+    const percentage = data.totalGames > 0 ? ((count / data.totalGames) * 100).toFixed(1) : '0'
+    sections.push(`${getGameTypeText(type)},${count},${percentage}%`)
+  })
+  sections.push('')
+
+  // Detailed games
+  sections.push('詳細遊戲記錄')
+  sections.push('遊戲ID,類型,創建時間,狀態,玩家數,底池,持續時間')
+  data.detailedGames.forEach(game => {
+    sections.push(`${game.id},${game.gameType},${game.createdAt},${game.status},${game.playerCount},${game.totalPot},${game.duration}`)
+  })
+
+  return sections.join('\n')
 }
 
 const getTrendType = (trend) => {
@@ -358,6 +451,51 @@ const getTrendType = (trend) => {
   }
   return types[trend] || 'info'
 }
+
+const getGameTypeText = (type) => {
+  const types = {
+    'texas': '德州撲克',
+    'omaha': '奧馬哈',
+    'seven-card': '七張牌'
+  }
+  return types[type] || type
+}
+
+const getStatusText = (status) => {
+  const texts = {
+    'active': '進行中',
+    'completed': '已完成',
+    'paused': '暫停'
+  }
+  return texts[status] || status
+}
+
+const formatDate = (date) => {
+  if (!date) return ''
+  return new Date(date).toLocaleString('zh-TW')
+}
+
+const calculateDuration = (startTime, endTime) => {
+  if (!startTime || !endTime) return ''
+
+  const start = new Date(startTime)
+  const end = new Date(endTime)
+  const diffMs = end - start
+  const diffMins = Math.floor(diffMs / 60000)
+
+  const hours = Math.floor(diffMins / 60)
+  const minutes = diffMins % 60
+
+  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`
+}
+
+// Watch for query parameters to filter specific game
+watch(() => route.query.gameId, (gameId) => {
+  if (gameId) {
+    statsFilter.gameId = gameId
+    // Apply specific game filter if needed
+  }
+}, { immediate: true })
 
 onMounted(() => {
   loadStats()
