@@ -138,6 +138,8 @@ module.exports = {
       testMatch: [
         '<rootDir>/__tests__/dao/**/*.test.js',
         '<rootDir>/__tests__/models/**/*.test.js',
+        '<rootDir>/__tests__/routes/**/*.test.js',
+        '<rootDir>/__tests__/services/**/*.test.js',
         '<rootDir>/src/**/__tests__/**/*.test.js'
       ]
     },
@@ -146,14 +148,14 @@ module.exports = {
       testMatch: [
         '<rootDir>/__tests__/integration/**/*.test.js'
       ],
-      testTimeout: 60000
+      timeout: 60000
     },
     {
       displayName: 'performance',
       testMatch: [
         '<rootDir>/__tests__/performance/**/*.test.js'
       ],
-      testTimeout: 120000
+      timeout: 120000
     }
   ],
 
