@@ -204,7 +204,7 @@ class GameLogDao extends BaseDao {
     `;
 
     try {
-      const [results] = await this.db.execute(query, params);
+      const results = await this.executeQuery(query, params);
       return results[0] || { totalRounds: 0, todayRounds: 0 };
     } catch (error) {
       logger.error('Error getting game stats:', error);

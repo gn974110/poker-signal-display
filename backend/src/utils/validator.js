@@ -367,7 +367,11 @@ class SqlInjectionDetector {
     }
 
     if (this.detect(input)) {
-      logger.security.suspicious('SQL injection pattern detected', { input });
+      logger.warn('SQL injection pattern detected', {
+        category: 'security',
+        subcategory: 'suspicious',
+        input
+      });
       throw new ValidationError('Potentially malicious input detected');
     }
 

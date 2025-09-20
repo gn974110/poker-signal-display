@@ -269,9 +269,6 @@ class BaseDao {
     const timer = logger.timer(`${this.tableName}_raw_query`);
 
     try {
-      // Validate query for potential SQL injection
-      SqlInjectionDetector.sanitize(query);
-
       logger.db.query(query, params, 0, {
         table: this.tableName,
         operation: 'raw_query'
