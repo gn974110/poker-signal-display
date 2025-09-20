@@ -1,9 +1,32 @@
 <template>
   <div class="game-search">
+    <!-- 進階篩選面板 -->
+    <advanced-filter-panel
+      v-if="showAdvancedFilter"
+      :loading="isLoading"
+      @filter-change="handleFilterChange"
+      @apply-filters="handleAdvancedFilter"
+      @reset-filters="handleResetFilters"
+    />
+
+    <!-- 基本搜尋卡片 -->
     <el-card class="search-card" shadow="never">
       <template #header>
         <div class="card-header">
           <h3>遊戲搜尋</h3>
+          <div class="header-actions">
+            <el-button
+              type="text"
+              size="small"
+              @click="toggleAdvancedFilter"
+            >
+              <el-icon>
+                <Filter v-if="!showAdvancedFilter" />
+                <Close v-else />
+              </el-icon>
+              {{ showAdvancedFilter ? '關閉進階篩選' : '進階篩選' }}
+            </el-button>
+          </div>
         </div>
       </template>
 
@@ -32,7 +55,7 @@
             </el-form-item>
           </el-col>
 
-          <!-- 日期範圍 -->
+          <!-- 快速日期範圍（簡化版） -->
           <el-col :span="12">
             <el-form-item label="日期範圍" prop="dateRange">
               <el-date-picker
@@ -92,7 +115,7 @@
             <el-form-item>
               <el-button
                 type="primary"
-                :loading="loading"
+                :loading="isLoading"
                 @click="handleSearch"
               >
                 <el-icon><Search /></el-icon>
@@ -101,6 +124,13 @@
               <el-button @click="handleReset">
                 <el-icon><Refresh /></el-icon>
                 重置
+              </el-button>
+              <el-button
+                v-if="hasActiveFilters"
+                type="warning"
+                @click="clearAllFilters"
+              >
+                清除所有篩選
               </el-button>
             </el-form-item>
           </el-col>
@@ -112,7 +142,12 @@
     <el-card v-if="searchResults.length > 0" class="results-card" shadow="never">
       <template #header>
         <div class="card-header">
-          <h4>搜尋結果 ({{ pagination.total }} 筆)</h4>
+          <h4>
+            搜尋結果 ({{ pagination.total }} 筆)
+            <el-tag v-if="showAdvancedFilter && hasActiveFilters" type="success" size="small" class="filter-indicator">
+              已套用 {{ activeFilterCount }} 個篩選條件
+            </el-tag>
+          </h4>
         </div>
       </template>
 
@@ -176,8 +211,10 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { Search, Refresh } from '@element-plus/icons-vue'
+import { Search, Refresh, Filter, Close } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
+import AdvancedFilterPanel from './filters/AdvancedFilterPanel.vue'
+import { useAdvancedFilter } from '../composables/useAdvancedFilter.js'
 
 // Props
 const props = defineProps({
@@ -191,10 +228,28 @@ const props = defineProps({
 // Emits
 const emit = defineEmits(['game-selected', 'search-results'])
 
+// 使用進階篩選組合式函數
+const {
+  isLoading,
+  filters: advancedFilters,
+  searchResults: advancedSearchResults,
+  pagination: advancedPagination,
+  hasActiveFilters,
+  activeFilterCount,
+  activeFilters,
+  applyFilters,
+  resetFilters,
+  removeFilter,
+  performSearch,
+  handlePageChange: advancedHandlePageChange,
+  handleSizeChange: advancedHandleSizeChange,
+  loadFiltersFromStorage
+} = useAdvancedFilter()
+
 // 響應式數據
 const searchFormRef = ref()
-const loading = ref(false)
 const showEmpty = ref(false)
+const showAdvancedFilter = ref(false)
 
 // 搜尋表單
 const searchForm = reactive({
@@ -215,11 +270,21 @@ const searchRules = {
   ]
 }
 
-// 搜尋結果
-const searchResults = ref([])
+// 統一的搜尋結果（優先使用進階篩選結果）
+const searchResults = computed(() => {
+  return showAdvancedFilter.value ? advancedSearchResults.value : basicSearchResults.value
+})
 
-// 分頁信息
-const pagination = reactive({
+// 基本搜尋結果
+const basicSearchResults = ref([])
+
+// 統一的分頁信息
+const pagination = computed(() => {
+  return showAdvancedFilter.value ? advancedPagination : basicPagination
+})
+
+// 基本搜尋分頁信息
+const basicPagination = reactive({
   page: 1,
   limit: 20,
   total: 0,
@@ -240,13 +305,70 @@ const hasSearched = computed(() => {
   return searchResults.value.length > 0 || showEmpty.value
 })
 
-// 方法
+// 進階篩選相關方法
+const toggleAdvancedFilter = () => {
+  showAdvancedFilter.value = !showAdvancedFilter.value
+
+  // 如果開啟進階篩選，載入已儲存的篩選條件
+  if (showAdvancedFilter.value) {
+    loadFiltersFromStorage()
+  }
+}
+
+const handleFilterChange = (filters) => {
+  // 篩選條件改變時的處理邏輯
+  console.log('篩選條件已改變:', filters)
+}
+
+const handleAdvancedFilter = async (filters) => {
+  try {
+    showEmpty.value = false
+    await applyFilters(true)
+
+    // 發送搜尋結果事件
+    emit('search-results', {
+      results: advancedSearchResults.value,
+      pagination: advancedPagination
+    })
+
+    if (advancedSearchResults.value.length === 0) {
+      showEmpty.value = true
+      ElMessage.info('未找到符合條件的遊戲記錄')
+    }
+  } catch (error) {
+    console.error('進階篩選錯誤:', error)
+    ElMessage.error('套用篩選失敗，請稍後再試')
+    showEmpty.value = true
+  }
+}
+
+const handleResetFilters = () => {
+  resetFilters()
+  showEmpty.value = false
+  ElMessage.success('篩選條件已重置')
+}
+
+const clearAllFilters = () => {
+  if (showAdvancedFilter.value) {
+    resetFilters()
+  } else {
+    handleReset()
+  }
+}
+
+// 基本搜尋方法
 const handleSearch = async () => {
   try {
+    // 如果使用進階篩選，則調用進階篩選的搜尋
+    if (showAdvancedFilter.value) {
+      await handleAdvancedFilter(advancedFilters)
+      return
+    }
+
     // 表單驗證
     if (!await validateForm()) return
 
-    loading.value = true
+    isLoading.value = true
     showEmpty.value = false
 
     // 構建查詢參數
@@ -256,9 +378,9 @@ const handleSearch = async () => {
     const response = await mockApiSearch(params)
 
     if (response.success) {
-      searchResults.value = response.data
-      pagination.total = response.pagination.total
-      pagination.totalPages = response.pagination.totalPages
+      basicSearchResults.value = response.data
+      basicPagination.total = response.pagination.total
+      basicPagination.totalPages = response.pagination.totalPages
 
       // 發送搜尋結果事件
       emit('search-results', {
@@ -278,16 +400,16 @@ const handleSearch = async () => {
     ElMessage.error(`搜尋失敗：${error.message}`)
     showEmpty.value = true
   } finally {
-    loading.value = false
+    isLoading.value = false
   }
 }
 
 const handleReset = () => {
   searchFormRef.value?.resetFields()
-  searchResults.value = []
+  basicSearchResults.value = []
   showEmpty.value = false
-  pagination.page = 1
-  pagination.total = 0
+  basicPagination.page = 1
+  basicPagination.total = 0
 }
 
 const validateForm = async () => {
@@ -301,8 +423,8 @@ const validateForm = async () => {
 
 const buildSearchParams = () => {
   const params = {
-    page: pagination.page,
-    limit: pagination.limit,
+    page: basicPagination.page,
+    limit: basicPagination.limit,
     orderBy: searchForm.orderBy
   }
 
@@ -371,14 +493,22 @@ const viewGameDetail = (roundId) => {
 }
 
 const handlePageChange = (page) => {
-  pagination.page = page
-  handleSearch()
+  if (showAdvancedFilter.value) {
+    advancedHandlePageChange(page)
+  } else {
+    basicPagination.page = page
+    handleSearch()
+  }
 }
 
 const handleSizeChange = (size) => {
-  pagination.limit = size
-  pagination.page = 1
-  handleSearch()
+  if (showAdvancedFilter.value) {
+    advancedHandleSizeChange(size)
+  } else {
+    basicPagination.limit = size
+    basicPagination.page = 1
+    handleSearch()
+  }
 }
 
 const getResultTagType = (result) => {
@@ -427,10 +557,23 @@ onMounted(async () => {
   align-items: center;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .card-header h3,
 .card-header h4 {
   margin: 0;
   color: #303133;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-indicator {
+  margin-left: 8px;
 }
 
 .pagination-container {
@@ -442,6 +585,29 @@ onMounted(async () => {
 @media (max-width: 768px) {
   .game-search {
     padding: 0 10px;
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .card-header h3,
+  .card-header h4 {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .filter-indicator {
+    margin-left: 0;
+    margin-top: 4px;
   }
 
   :deep(.el-col) {
@@ -458,6 +624,35 @@ onMounted(async () => {
 
   .pagination-container {
     overflow-x: auto;
+  }
+
+  /* 進階篩選面板在手機上的調整 */
+  :deep(.advanced-filter-panel) {
+    margin: 0 -10px 20px -10px;
+  }
+
+  :deep(.advanced-filter-panel .el-card) {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  /* 按鈕在手機上的調整 */
+  .header-actions .el-button {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
+  /* 篩選按鈕區域 */
+  :deep(.el-form-item:last-child .el-form-item__content) {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  :deep(.el-form-item:last-child .el-button) {
+    width: 100%;
+    margin: 0;
   }
 }
 

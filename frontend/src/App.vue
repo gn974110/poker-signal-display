@@ -1,11 +1,15 @@
 <template>
   <div id="app">
-    <router-view />
+    <AppNavigation />
+    <main class="app-main">
+      <router-view />
+    </main>
   </div>
 </template>
 
 <script setup>
 import { onMounted } from 'vue'
+import AppNavigation from '@/components/AppNavigation.vue'
 
 onMounted(() => {
   console.log('撲克信號顯示系統已啟動')
@@ -18,6 +22,14 @@ onMounted(() => {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: #2c3e50;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  overflow-x: hidden;
 }
 
 * {

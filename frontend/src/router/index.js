@@ -21,6 +21,15 @@ const routes = [
     path: '/search',
     name: 'Search',
     component: () => import('@/components/GameSearch.vue')
+  },
+  {
+    path: '/statistics',
+    name: 'Statistics',
+    component: () => import('@/views/StatisticsDashboard.vue'),
+    meta: {
+      title: '統計儀表板',
+      requiresAuth: false
+    }
   }
 ]
 

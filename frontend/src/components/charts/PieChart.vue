@@ -1,0 +1,207 @@
+<template>
+  <BaseChart
+    :loading="loading"
+    :error="error"
+    :height="height"
+    @chart-click="handleChartClick"
+    @chart-hover="handleChartHover"
+  >
+    <Pie
+      :data="chartData"
+      :options="chartOptions"
+      :key="chartKey"
+    />
+  </BaseChart>
+</template>
+
+<script setup>
+import { ref, computed, watch } from 'vue'
+import { Pie } from 'vue-chartjs'
+import {
+  Chart as ChartJS,
+  Title,
+  Tooltip,
+  Legend,
+  ArcElement,
+  CategoryScale
+} from 'chart.js'
+import BaseChart from './BaseChart.vue'
+
+// 註冊 Chart.js 組件
+ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale)
+
+const props = defineProps({
+  data: {
+    type: Array,
+    required: true,
+    default: () => []
+  },
+  labels: {
+    type: Array,
+    required: true,
+    default: () => []
+  },
+  colors: {
+    type: Array,
+    default: () => [
+      '#409EFF', // Element Plus 主藍色
+      '#67C23A', // 成功綠色
+      '#E6A23C', // 警告橙色
+      '#F56C6C', // 危險紅色
+      '#909399', // 信息灰色
+      '#0084FF', // 深藍色
+      '#1BC7B1', // 青綠色
+      '#FF6B6B', // 珊瑚紅
+      '#4ECDC4', // 淺青色
+      '#45B7D1'  // 天藍色
+    ]
+  },
+  loading: {
+    type: Boolean,
+    default: false
+  },
+  error: {
+    type: String,
+    default: null
+  },
+  height: {
+    type: String,
+    default: '400px'
+  },
+  showValues: {
+    type: Boolean,
+    default: true
+  },
+  showPercentage: {
+    type: Boolean,
+    default: true
+  }
+})
+
+const emit = defineEmits(['chart-click', 'chart-hover'])
+
+const chartKey = ref(0)
+const baseChart = ref(null)
+
+// 圖表數據
+const chartData = computed(() => {
+  if (!props.data.length || !props.labels.length) {
+    return {
+      labels: [],
+      datasets: []
+    }
+  }
+
+  return {
+    labels: props.labels,
+    datasets: [
+      {
+        data: props.data,
+        backgroundColor: props.colors.slice(0, props.data.length),
+        borderColor: '#ffffff',
+        borderWidth: 2,
+        hoverBorderWidth: 3,
+        hoverOffset: 8
+      }
+    ]
+  }
+})
+
+// 圖表配置選項
+const chartOptions = computed(() => {
+  const baseOptions = baseChart.value?.getBaseOptions?.() || {}
+
+  return {
+    ...baseOptions,
+    plugins: {
+      ...baseOptions.plugins,
+      legend: {
+        ...baseOptions.plugins?.legend,
+        position: 'right',
+        labels: {
+          ...baseOptions.plugins?.legend?.labels,
+          generateLabels: (chart) => {
+            const data = chart.data
+            if (data.labels.length && data.datasets.length) {
+              return data.labels.map((label, i) => {
+                const dataset = data.datasets[0]
+                const value = dataset.data[i]
+                const total = dataset.data.reduce((a, b) => a + b, 0)
+                const percentage = ((value / total) * 100).toFixed(1)
+
+                let labelText = label
+                if (props.showValues) {
+                  labelText += `: ${value}`
+                }
+                if (props.showPercentage) {
+                  labelText += ` (${percentage}%)`
+                }
+
+                return {
+                  text: labelText,
+                  fillStyle: dataset.backgroundColor[i],
+                  strokeStyle: dataset.borderColor,
+                  lineWidth: dataset.borderWidth,
+                  hidden: false,
+                  index: i
+                }
+              })
+            }
+            return []
+          }
+        }
+      },
+      tooltip: {
+        ...baseOptions.plugins?.tooltip,
+        callbacks: {
+          label: (context) => {
+            const label = context.label || ''
+            const value = context.parsed
+            const total = context.dataset.data.reduce((a, b) => a + b, 0)
+            const percentage = ((value / total) * 100).toFixed(1)
+
+            let tooltipText = label
+            if (props.showValues) {
+              tooltipText += `: ${value}`
+            }
+            if (props.showPercentage) {
+              tooltipText += ` (${percentage}%)`
+            }
+
+            return tooltipText
+          }
+        }
+      }
+    }
+  }
+})
+
+// 事件處理
+const handleChartClick = (data) => {
+  emit('chart-click', data)
+}
+
+const handleChartHover = (data) => {
+  emit('chart-hover', data)
+}
+
+// 監聽數據變化，重新渲染圖表
+watch([() => props.data, () => props.labels], () => {
+  chartKey.value++
+}, { deep: true })
+</script>
+
+<style scoped>
+/* 響應式調整 */
+@media (max-width: 768px) {
+  :deep(.chart-wrapper) {
+    height: 350px;
+  }
+}
+
+@media (max-width: 480px) {
+  :deep(.chart-wrapper) {
+    height: 300px;
+  }
+}
+</style>
