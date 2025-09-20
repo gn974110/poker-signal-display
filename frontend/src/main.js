@@ -9,6 +9,9 @@ import App from './App.vue'
 import router from './router'
 import { createPinia } from 'pinia'
 
+// 導入響應式樣式
+import './styles/responsive.css'
+
 // 創建應用實例
 const app = createApp(App)
 

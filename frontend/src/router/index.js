@@ -30,6 +30,15 @@ const routes = [
       title: '統計儀表板',
       requiresAuth: false
     }
+  },
+  {
+    path: '/ui-demo',
+    name: 'UIDemo',
+    component: () => import('@/components/UIDemoComponent.vue'),
+    meta: {
+      title: 'UI 優化展示',
+      requiresAuth: false
+    }
   }
 ]
 

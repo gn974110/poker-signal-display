@@ -1,55 +1,91 @@
 <template>
-  <el-menu
-    :default-active="activeIndex"
-    class="app-navigation"
-    mode="horizontal"
-    :ellipsis="false"
-    @select="handleSelect"
-  >
-    <div class="app-navigation__brand">
-      <el-icon :size="24"><DataBoard /></el-icon>
-      <span class="app-navigation__title">撲克信號顯示系統</span>
-    </div>
+  <nav role="navigation" aria-label="主要導航">
+    <el-menu
+      :default-active="activeIndex"
+      class="app-navigation"
+      mode="horizontal"
+      :ellipsis="false"
+      @select="handleSelect"
+      role="menubar"
+    >
+      <div class="app-navigation__brand">
+        <el-icon :size="24" aria-hidden="true"><DataBoard /></el-icon>
+        <span class="app-navigation__title">撲克信號顯示系統</span>
+      </div>
 
-    <div class="app-navigation__menu">
-      <el-menu-item index="/">
-        <el-icon><House /></el-icon>
-        <span>首頁</span>
-      </el-menu-item>
+      <div class="app-navigation__menu" role="none">
+        <el-menu-item
+          index="/"
+          role="menuitem"
+          :aria-current="route.path === '/' ? 'page' : false"
+          tabindex="0"
+        >
+          <el-icon aria-hidden="true"><House /></el-icon>
+          <span>首頁</span>
+        </el-menu-item>
 
-      <el-menu-item index="/search">
-        <el-icon><Search /></el-icon>
-        <span>搜尋</span>
-      </el-menu-item>
+        <el-menu-item
+          index="/search"
+          role="menuitem"
+          :aria-current="route.path === '/search' ? 'page' : false"
+          tabindex="0"
+        >
+          <el-icon aria-hidden="true"><Search /></el-icon>
+          <span>搜尋</span>
+        </el-menu-item>
 
-      <el-menu-item index="/statistics">
-        <el-icon><DataAnalysis /></el-icon>
-        <span>統計</span>
-      </el-menu-item>
-    </div>
+        <el-menu-item
+          index="/statistics"
+          role="menuitem"
+          :aria-current="route.path === '/statistics' ? 'page' : false"
+          tabindex="0"
+        >
+          <el-icon aria-hidden="true"><DataAnalysis /></el-icon>
+          <span>統計</span>
+        </el-menu-item>
 
-    <div class="app-navigation__actions">
-      <el-tooltip content="切換主題" placement="bottom">
-        <el-button
-          type="text"
-          :icon="isDark ? Sunny : Moon"
-          @click="toggleTheme"
-        />
-      </el-tooltip>
+        <el-menu-item
+          index="/ui-demo"
+          role="menuitem"
+          :aria-current="route.path === '/ui-demo' ? 'page' : false"
+          tabindex="0"
+        >
+          <el-icon aria-hidden="true"><DataBoard /></el-icon>
+          <span>UI 展示</span>
+        </el-menu-item>
+      </div>
 
-      <el-tooltip content="設置" placement="bottom">
-        <el-button
-          type="text"
-          :icon="Setting"
-          @click="openSettings"
-        />
-      </el-tooltip>
-    </div>
-  </el-menu>
+      <div class="app-navigation__actions" role="toolbar" aria-label="工具列">
+        <el-tooltip content="切換主題" placement="bottom">
+          <el-button
+            type="text"
+            :icon="isDark ? Sunny : Moon"
+            @click="toggleTheme"
+            :aria-label="isDark ? '切換至淺色主題' : '切換至深色主題'"
+            class="touch-target"
+          >
+            <span class="sr-only">{{ isDark ? '切換至淺色主題' : '切換至深色主題' }}</span>
+          </el-button>
+        </el-tooltip>
+
+        <el-tooltip content="設置" placement="bottom">
+          <el-button
+            type="text"
+            :icon="Setting"
+            @click="openSettings"
+            aria-label="開啟設置"
+            class="touch-target"
+          >
+            <span class="sr-only">開啟設置</span>
+          </el-button>
+        </el-tooltip>
+      </div>
+    </el-menu>
+  </nav>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
   DataBoard,
@@ -60,13 +96,11 @@ import {
   Moon,
   Sunny
 } from '@element-plus/icons-vue'
+import { useTheme } from '@/composables/useTheme'
 
 // 路由相關
 const router = useRouter()
 const route = useRoute()
-
-// 響應式數據
-const isDark = ref(false)
 
 // 計算當前激活的菜單項
 const activeIndex = computed(() => {
@@ -80,13 +114,12 @@ const handleSelect = (key) => {
   }
 }
 
+// 使用主題系統
+const { isDark, toggleTheme: themeToggle } = useTheme()
+
 // 切換主題
 const toggleTheme = () => {
-  isDark.value = !isDark.value
-  document.documentElement.classList.toggle('dark', isDark.value)
-
-  // 保存主題設置到本地存儲
-  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+  themeToggle()
 }
 
 // 打開設置
@@ -94,20 +127,6 @@ const openSettings = () => {
   // 這裡可以打開設置對話框或跳轉到設置頁面
   console.log('Open settings')
 }
-
-// 組件掛載時初始化主題
-onMounted(() => {
-  const savedTheme = localStorage.getItem('theme')
-  if (savedTheme) {
-    isDark.value = savedTheme === 'dark'
-    document.documentElement.classList.toggle('dark', isDark.value)
-  } else {
-    // 檢測系統主題偏好
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-    isDark.value = prefersDark
-    document.documentElement.classList.toggle('dark', isDark.value)
-  }
-})
 </script>
 
 <style scoped>
