@@ -242,3 +242,129 @@
     }
   ]
 }
+2025-09-20 14:09:51.594 [INFO] [poker-signal-display-backend]: Poker Signal Display API server started on port 3001
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:09:51.594 [INFO] [poker-signal-display-backend]: Environment: development
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:09:51.594 [INFO] [poker-signal-display-backend]: API Documentation available at: http://localhost:3001/api
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:10:56.636 [INFO] [poker-signal-display-backend]: Poker Signal Display API server started on port 3002
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:10:56.636 [INFO] [poker-signal-display-backend]: Environment: development
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:10:56.636 [INFO] [poker-signal-display-backend]: API Documentation available at: http://localhost:3002/api
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:06.835 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:11:06 +0000] "GET /api/ HTTP/1.1" 200 598 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:13.750 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:11:13 +0000] "GET /api/health HTTP/1.1" 200 120 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:18.768 [INFO] [poker-signal-display-backend]: [GET /api/result-types] Request received
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:18.768 [ERROR] [poker-signal-display-backend]: [GET /api/result-types] Error: Cannot read properties of undefined (reading 'error')
+{
+  "service": "poker-signal-display-backend",
+  "stack": "TypeError: Cannot read properties of undefined (reading 'error')\n    at GameService.getResultTypes (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:275:23)\n    at GameController.getResultTypes (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:162:50)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:68:24\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at Route.dispatch (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:119:3)\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:284:15\n    at Function.process_params (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:346:12)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:280:10)"
+}
+2025-09-20 14:11:18.768 [ERROR] [poker-signal-display-backend]: API Error:
+{
+  "service": "poker-signal-display-backend",
+  "errorId": "j29qyft02",
+  "error": "Cannot read properties of undefined (reading 'error')",
+  "stack": "TypeError: Cannot read properties of undefined (reading 'error')\n    at GameService.getResultTypes (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:275:23)\n    at GameController.getResultTypes (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:162:50)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:68:24\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at Route.dispatch (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:119:3)\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:284:15\n    at Function.process_params (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:346:12)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:280:10)",
+  "request": {
+    "method": "GET",
+    "url": "/result-types",
+    "params": {},
+    "query": {},
+    "ip": "::1"
+  }
+}
+2025-09-20 14:11:18.769 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:11:18 +0000] "GET /api/result-types HTTP/1.1" 500 173 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:44.310 [INFO] [poker-signal-display-backend]: Poker Signal Display API server started on port 3002
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:44.310 [INFO] [poker-signal-display-backend]: Environment: development
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:44.310 [INFO] [poker-signal-display-backend]: API Documentation available at: http://localhost:3002/api
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:51.565 [INFO] [poker-signal-display-backend]: [GET /api/result-types] Request received
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:51.565 [INFO] [poker-signal-display-backend]: Fetched result types
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:51.565 [INFO] [poker-signal-display-backend]: [GET /api/result-types] Success (1ms)
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:51.567 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:11:51 +0000] "GET /api/result-types HTTP/1.1" 200 82 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:57.412 [INFO] [poker-signal-display-backend]: [GET /api/stats] Request received with params:
+{
+  "service": "poker-signal-display-backend",
+  "period": "today"
+}
+2025-09-20 14:11:57.412 [INFO] [poker-signal-display-backend]: Fetching game statistics for period: today, merchant: null
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:57.413 [ERROR] [poker-signal-display-backend]: Error fetching game statistics: Cannot read properties of undefined (reading 'error')
+{
+  "service": "poker-signal-display-backend",
+  "stack": "TypeError: Cannot read properties of undefined (reading 'error')\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:210:23)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at Route.dispatch (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:119:3)"
+}
+2025-09-20 14:11:57.413 [ERROR] [poker-signal-display-backend]: [GET /api/stats] Error: Cannot read properties of undefined (reading 'error')
+{
+  "service": "poker-signal-display-backend",
+  "stack": "TypeError: Cannot read properties of undefined (reading 'error')\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:210:23)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at Route.dispatch (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:119:3)"
+}
+2025-09-20 14:11:57.413 [ERROR] [poker-signal-display-backend]: API Error:
+{
+  "service": "poker-signal-display-backend",
+  "errorId": "c2k602ztu",
+  "error": "Cannot read properties of undefined (reading 'error')",
+  "stack": "TypeError: Cannot read properties of undefined (reading 'error')\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:210:23)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at Route.dispatch (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:119:3)",
+  "request": {
+    "method": "GET",
+    "url": "/stats?period=today",
+    "params": {},
+    "query": {
+      "period": "today"
+    },
+    "ip": "::1"
+  }
+}
+2025-09-20 14:11:57.414 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:11:57 +0000] "GET /api/stats?period=today HTTP/1.1" 500 173 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}

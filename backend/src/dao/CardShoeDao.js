@@ -448,6 +448,56 @@ class CardShoeDao extends BaseDao {
   }
 
   /**
+   * Get result distribution statistics
+   */
+  async getResultDistribution(filters = {}) {
+    const { period = 'today', merchantCode } = filters;
+
+    // Calculate date range based on period
+    const now = new Date();
+    let startDate, endDate = now;
+
+    switch (period) {
+      case 'today':
+        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        break;
+      case 'week':
+        startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        break;
+      case 'month':
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        break;
+      default:
+        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    let whereClause = 'WHERE updated_at >= ? AND updated_at <= ?';
+    const params = [startDate, endDate];
+
+    if (merchantCode) {
+      whereClause += ' AND merchant_code = ?';
+      params.push(merchantCode);
+    }
+
+    const query = `
+      SELECT
+        SUM(banker_wins) as bankerWins,
+        SUM(player_wins) as playerWins,
+        SUM(ties) as ties
+      FROM ${this.tableName}
+      ${whereClause}
+    `;
+
+    try {
+      const [results] = await this.db.execute(query, params);
+      return results[0] || { bankerWins: 0, playerWins: 0, ties: 0 };
+    } catch (error) {
+      logger.error('Error getting result distribution:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Get shoe health metrics
    */
   async getShoeHealthMetrics() {

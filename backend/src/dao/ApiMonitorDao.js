@@ -431,6 +431,58 @@ class ApiMonitorDao extends BaseDao {
   }
 
   /**
+   * Get performance statistics
+   */
+  async getPerformanceStats(filters = {}) {
+    const { period = 'today', merchantCode } = filters;
+
+    // Calculate date range based on period
+    const now = new Date();
+    let startDate, endDate = now;
+
+    switch (period) {
+      case 'today':
+        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        break;
+      case 'week':
+        startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        break;
+      case 'month':
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        break;
+      default:
+        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    let whereClause = 'WHERE created_at >= ? AND created_at <= ?';
+    const params = [startDate, endDate];
+
+    const query = `
+      SELECT
+        AVG(latency) as avgLatency,
+        (SUM(CASE WHEN is_success = true THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) as successRate,
+        COUNT(CASE WHEN is_success = false THEN 1 END) as totalErrors,
+        JSON_OBJECT() as errorTypes
+      FROM ${this.tableName}
+      ${whereClause}
+    `;
+
+    try {
+      const [results] = await this.db.execute(query, params);
+      const result = results[0] || { avgLatency: 0, successRate: 100, totalErrors: 0, errorTypes: {} };
+
+      // Convert success rate to proper number and handle null case
+      result.successRate = result.successRate ? parseFloat(result.successRate) : 100;
+      result.avgLatency = result.avgLatency ? parseFloat(result.avgLatency) : 0;
+
+      return result;
+    } catch (error) {
+      logger.error('Error getting performance stats:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Get API call volume by hour for the last 24 hours
    */
   async getCallVolumeByHour() {

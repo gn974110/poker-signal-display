@@ -164,6 +164,55 @@ class GameLogDao extends BaseDao {
   }
 
   /**
+   * Get game statistics with period and merchant filtering
+   */
+  async getStats(filters = {}) {
+    const { period = 'today', merchantCode } = filters;
+
+    // Calculate date range based on period
+    const now = new Date();
+    let startDate, endDate = now;
+
+    switch (period) {
+      case 'today':
+        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        break;
+      case 'week':
+        startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        break;
+      case 'month':
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        break;
+      default:
+        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    let whereClause = 'WHERE start_time >= ? AND start_time <= ?';
+    const params = [startDate, endDate];
+
+    if (merchantCode) {
+      whereClause += ' AND merchant_code = ?';
+      params.push(merchantCode);
+    }
+
+    const query = `
+      SELECT
+        COUNT(*) as totalRounds,
+        COUNT(CASE WHEN DATE(start_time) = CURDATE() THEN 1 END) as todayRounds
+      FROM ${this.tableName}
+      ${whereClause}
+    `;
+
+    try {
+      const [results] = await this.db.execute(query, params);
+      return results[0] || { totalRounds: 0, todayRounds: 0 };
+    } catch (error) {
+      logger.error('Error getting game stats:', error);
+      throw error;
+    }
+  }
+
+  /**
    * Get game statistics by date range
    */
   async getStatsByDateRange(startDate, endDate) {
