@@ -1,0 +1,244 @@
+2025-09-20 09:27:32.841 [ERROR] [poker-signal-display-backend]: Failed to initialize database connection pool
+{
+  "service": "poker-signal-display-backend",
+  "error": "Access denied for user 'root'@'192.168.65.1' (using password: NO)",
+  "stack": "Error: Access denied for user 'root'@'192.168.65.1' (using password: NO)\n    at Packet.asError (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/packets/packet.js:740:17)\n    at ClientHandshake.execute (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/commands/command.js:29:26)\n    at PoolConnection.handlePacket (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/base/connection.js:475:34)\n    at PacketParser.onPacket (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/base/connection.js:93:12)\n    at PacketParser.executeStart (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/packet_parser.js:75:16)\n    at Socket.<anonymous> (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/base/connection.js:100:25)\n    at Socket.emit (node:events:507:28)\n    at addChunk (node:internal/streams/readable:559:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)\n    at Readable.push (node:internal/streams/readable:390:5)"
+}
+2025-09-20 09:27:32.842 [INFO] [poker-signal-display-backend]: Database connection pool closed successfully
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 09:27:38.742 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:27:38.742 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:27:38.743 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be less than or equal to 10000",
+      "value": 10001
+    }
+  ]
+}
+2025-09-20 09:27:38.743 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be less than or equal to 100",
+      "value": 101
+    }
+  ]
+}
+2025-09-20 09:27:38.746 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "endDate",
+      "message": "\"endDate\" must be greater than or equal to \"ref:startDate\"",
+      "value": "2025-01-01T00:00:00.000Z"
+    }
+  ]
+}
+2025-09-20 09:27:38.748 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "result",
+      "message": "\"result\" must be one of [Banker Win, Player Win, Tie]",
+      "value": "Invalid Result"
+    }
+  ]
+}
+2025-09-20 09:35:18.335 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:35:18.335 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:35:18.336 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be less than or equal to 10000",
+      "value": 10001
+    }
+  ]
+}
+2025-09-20 09:35:18.337 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be less than or equal to 100",
+      "value": 101
+    }
+  ]
+}
+2025-09-20 09:35:18.339 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "endDate",
+      "message": "\"endDate\" must be greater than or equal to \"ref:startDate\"",
+      "value": "2025-01-01T00:00:00.000Z"
+    }
+  ]
+}
+2025-09-20 09:35:18.340 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "result",
+      "message": "\"result\" must be one of [Banker Win, Player Win, Tie]",
+      "value": "Invalid Result"
+    }
+  ]
+}
+2025-09-20 09:35:29.440 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:35:29.441 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:35:29.443 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be less than or equal to 10000",
+      "value": 10001
+    }
+  ]
+}
+2025-09-20 09:35:29.443 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be less than or equal to 100",
+      "value": 101
+    }
+  ]
+}
+2025-09-20 09:35:29.445 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "endDate",
+      "message": "\"endDate\" must be greater than or equal to \"ref:startDate\"",
+      "value": "2025-01-01T00:00:00.000Z"
+    }
+  ]
+}
+2025-09-20 09:35:29.446 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "result",
+      "message": "\"result\" must be one of [Banker Win, Player Win, Tie]",
+      "value": "Invalid Result"
+    }
+  ]
+}
