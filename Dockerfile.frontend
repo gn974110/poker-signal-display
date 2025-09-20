@@ -1,0 +1,67 @@
+# Multi-stage build for Vue.js frontend
+FROM node:18-alpine AS base
+
+# Install dumb-init for proper signal handling
+RUN apk add --no-cache dumb-init
+
+# Set working directory
+WORKDIR /app
+
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S poker -u 1001 -G nodejs
+
+# Copy package files
+COPY frontend/package*.json ./
+
+# Dependencies stage
+FROM base AS dependencies
+ENV NODE_ENV=production
+RUN npm ci --omit=dev && npm cache clean --force
+
+# Build stage
+FROM base AS build
+ENV NODE_ENV=production
+
+# Install all dependencies (including dev dependencies for build)
+RUN npm ci
+
+# Copy source code
+COPY frontend/ ./
+
+# Build the application
+RUN npm run build
+
+# Production stage with Nginx
+FROM nginx:1.25-alpine AS production
+
+# Install dumb-init for proper signal handling
+RUN apk add --no-cache dumb-init
+
+# Create non-root user for nginx
+RUN addgroup -g 1001 -S nginx_group && \
+    adduser -S poker -u 1001 -G nginx_group
+
+# Copy built application
+COPY --from=build --chown=poker:nginx_group /app/dist /usr/share/nginx/html
+
+# Copy nginx configuration
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY nginx/nginx.conf /etc/nginx/nginx.conf
+
+# Create necessary directories with proper permissions
+RUN mkdir -p /var/cache/nginx /var/log/nginx /var/run && \
+    chown -R poker:nginx_group /var/cache/nginx /var/log/nginx /var/run /usr/share/nginx/html
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD wget --quiet --tries=1 --spider http://localhost:80/health || exit 1
+
+# Switch to non-root user
+USER poker
+
+# Expose port
+EXPOSE 80
+
+# Start nginx with dumb-init
+CMD ["dumb-init", "nginx", "-g", "daemon off;"]

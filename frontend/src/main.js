@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+<<<<<<< HEAD
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
@@ -9,6 +10,22 @@ import App from './App.vue'
 import router from './router'
 
 // 創建 Vue 應用實例
+=======
+import ElementPlus from 'element-plus'
+import 'element-plus/dist/index.css'
+import 'element-plus/theme-chalk/dark/css-vars.css'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
+
+import App from './App.vue'
+import router from './router'
+import { createPinia } from 'pinia'
+
+// 導入響應式樣式
+import './styles/responsive.css'
+
+// 創建應用實例
+>>>>>>> epic/poker-signal-display
 const app = createApp(App)
 
 // 註冊 Element Plus 圖標
@@ -20,6 +37,7 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 app.use(createPinia())
 app.use(router)
 app.use(ElementPlus, {
+<<<<<<< HEAD
   // Element Plus 中文本地化配置
   locale: {
     name: 'zh-cn',
@@ -147,6 +165,10 @@ app.use(ElementPlus, {
       }
     }
   }
+=======
+  locale: zhCn,
+  size: 'default'
+>>>>>>> epic/poker-signal-display
 })
 
 // 掛載應用

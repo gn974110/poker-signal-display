@@ -1,0 +1,53 @@
+# Multi-stage build for Node.js backend
+FROM node:18-alpine AS base
+
+# Install dumb-init for proper signal handling
+RUN apk add --no-cache dumb-init
+
+# Create app directory
+WORKDIR /app
+
+# Create non-root user for security
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S poker -u 1001 -G nodejs
+
+# Copy package files
+COPY backend/package*.json ./
+
+# Development stage
+FROM base AS development
+ENV NODE_ENV=development
+RUN npm ci --include=dev
+COPY backend/ ./
+RUN chown -R poker:nodejs /app
+USER poker
+EXPOSE 3000
+CMD ["dumb-init", "npm", "run", "dev"]
+
+# Production dependencies stage
+FROM base AS dependencies
+ENV NODE_ENV=production
+RUN npm ci --omit=dev && npm cache clean --force
+
+# Production stage
+FROM base AS production
+ENV NODE_ENV=production
+
+# Copy production dependencies
+COPY --from=dependencies --chown=poker:nodejs /app/node_modules ./node_modules
+
+# Copy application code
+COPY --chown=poker:nodejs backend/ ./
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD node -e "require('http').get('http://localhost:3000/api/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"
+
+# Switch to non-root user
+USER poker
+
+# Expose port
+EXPOSE 3000
+
+# Use dumb-init for proper signal handling
+CMD ["dumb-init", "node", "app.js"]

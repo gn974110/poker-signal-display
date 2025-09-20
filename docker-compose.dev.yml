@@ -1,0 +1,68 @@
+# 开发环境 Docker Compose 覆盖配置
+# Development environment Docker Compose override
+version: '3.8'
+
+services:
+  # 开发环境数据库
+  database:
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: dev_root_password
+      MYSQL_DATABASE: poker_scanner_dev
+      MYSQL_USER: dev_user
+      MYSQL_PASSWORD: dev_password
+    volumes:
+      - ./backend/src/dao/schema:/docker-entrypoint-initdb.d
+      - poker_dev_db_data:/var/lib/mysql
+
+  # 开发环境后端 (热重载)
+  backend:
+    build:
+      target: development
+    environment:
+      NODE_ENV: development
+      DB_HOST: database
+      DB_NAME: poker_scanner_dev
+      DB_USER: dev_user
+      DB_PASSWORD: dev_password
+      LOG_LEVEL: debug
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - poker_dev_logs:/app/logs
+    ports:
+      - "3000:3000"
+      - "9229:9229"  # Node.js 调试端口
+    command: ["dumb-init", "npm", "run", "dev"]
+
+  # 开发环境前端 (热重载)
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      target: base
+    environment:
+      NODE_ENV: development
+      VITE_API_BASE_URL: http://localhost:3000/api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/dist
+    ports:
+      - "5173:5173"  # Vite 开发服务器端口
+    command: ["dumb-init", "npm", "run", "dev", "--", "--host", "0.0.0.0"]
+    depends_on:
+      - backend
+
+  # 开发环境不需要 nginx
+  nginx:
+    profiles:
+      - production
+
+# 开发环境数据卷
+volumes:
+  poker_dev_db_data:
+    driver: local
+  poker_dev_logs:
+    driver: local

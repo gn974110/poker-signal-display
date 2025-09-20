@@ -1,0 +1,753 @@
+2025-09-20 09:16:51.885 [ERROR] [poker-signal-display-backend]: uncaughtException: Invalid regular expression: /('|(\\')|(;)|(--)|(\s(OR|AND)\s)|(UNION)|(SELECT)|(INSERT)|(UPDATE)|(DELETE)|(DROP)|(CREATE)|(ALTER)|(EXEC)|(EXECUTE)/i: Unterminated group
+/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/validator.js:152
+          /('|(\\')|(;)|(--)|(\s(OR|AND)\s)|(UNION)|(SELECT)|(INSERT)|(UPDATE)|(DELETE)|(DROP)|(CREATE)|(ALTER)|(EXEC)|(EXECUTE)/i
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+SyntaxError: Invalid regular expression: /('|(\\')|(;)|(--)|(\s(OR|AND)\s)|(UNION)|(SELECT)|(INSERT)|(UPDATE)|(DELETE)|(DROP)|(CREATE)|(ALTER)|(EXEC)|(EXECUTE)/i: Unterminated group
+    at wrapSafe (node:internal/modules/cjs/loader:1666:18)
+    at Module._compile (node:internal/modules/cjs/loader:1708:20)
+    at Object..js (node:internal/modules/cjs/loader:1899:10)
+    at Module.load (node:internal/modules/cjs/loader:1469:32)
+    at Function._load (node:internal/modules/cjs/loader:1286:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
+    at Module.require (node:internal/modules/cjs/loader:1491:12)
+    at require (node:internal/modules/helpers:135:16)
+    at Object.<anonymous> (/Users/gary/Desktop/epic-poker-signal-display/backend/src/test-db-foundation.js:10:30)
+{
+  "error": {},
+  "stack": "/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/validator.js:152\n          /('|(\\\\')|(;)|(--)|(\\s(OR|AND)\\s)|(UNION)|(SELECT)|(INSERT)|(UPDATE)|(DELETE)|(DROP)|(CREATE)|(ALTER)|(EXEC)|(EXECUTE)/i\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nSyntaxError: Invalid regular expression: /('|(\\\\')|(;)|(--)|(\\s(OR|AND)\\s)|(UNION)|(SELECT)|(INSERT)|(UPDATE)|(DELETE)|(DROP)|(CREATE)|(ALTER)|(EXEC)|(EXECUTE)/i: Unterminated group\n    at wrapSafe (node:internal/modules/cjs/loader:1666:18)\n    at Module._compile (node:internal/modules/cjs/loader:1708:20)\n    at Object..js (node:internal/modules/cjs/loader:1899:10)\n    at Module.load (node:internal/modules/cjs/loader:1469:32)\n    at Function._load (node:internal/modules/cjs/loader:1286:12)\n    at TracingChannel.traceSync (node:diagnostics_channel:322:14)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)\n    at Module.require (node:internal/modules/cjs/loader:1491:12)\n    at require (node:internal/modules/helpers:135:16)\n    at Object.<anonymous> (/Users/gary/Desktop/epic-poker-signal-display/backend/src/test-db-foundation.js:10:30)",
+  "exception": true,
+  "date": "Sat Sep 20 2025 09:16:51 GMT+0800 (台北標準時間)",
+  "process": {
+    "pid": 38582,
+    "uid": 501,
+    "gid": 20,
+    "cwd": "/Users/gary/Desktop/epic-poker-signal-display/backend",
+    "execPath": "/opt/homebrew/Cellar/node/23.11.0/bin/node",
+    "version": "v23.11.0",
+    "argv": [
+      "/opt/homebrew/Cellar/node/23.11.0/bin/node",
+      "/Users/gary/Desktop/epic-poker-signal-display/backend/src/test-db-foundation.js"
+    ],
+    "memoryUsage": {
+      "rss": 57393152,
+      "heapTotal": 18513920,
+      "heapUsed": 10605680,
+      "external": 1908621,
+      "arrayBuffers": 18679
+    }
+  },
+  "os": {
+    "loadavg": [
+      8.16259765625,
+      5.51171875,
+      3.86767578125
+    ],
+    "uptime": 383505
+  },
+  "trace": [
+    {
+      "column": 18,
+      "file": "node:internal/modules/cjs/loader",
+      "function": "wrapSafe",
+      "line": 1666,
+      "method": null,
+      "native": false
+    },
+    {
+      "column": 20,
+      "file": "node:internal/modules/cjs/loader",
+      "function": "Module._compile",
+      "line": 1708,
+      "method": "_compile",
+      "native": false
+    },
+    {
+      "column": 10,
+      "file": "node:internal/modules/cjs/loader",
+      "function": "Object..js",
+      "line": 1899,
+      "method": ".js",
+      "native": false
+    },
+    {
+      "column": 32,
+      "file": "node:internal/modules/cjs/loader",
+      "function": "Module.load",
+      "line": 1469,
+      "method": "load",
+      "native": false
+    },
+    {
+      "column": 12,
+      "file": "node:internal/modules/cjs/loader",
+      "function": "Function._load",
+      "line": 1286,
+      "method": "_load",
+      "native": false
+    },
+    {
+      "column": 14,
+      "file": "node:diagnostics_channel",
+      "function": "TracingChannel.traceSync",
+      "line": 322,
+      "method": "traceSync",
+      "native": false
+    },
+    {
+      "column": 24,
+      "file": "node:internal/modules/cjs/loader",
+      "function": "wrapModuleLoad",
+      "line": 235,
+      "method": null,
+      "native": false
+    },
+    {
+      "column": 12,
+      "file": "node:internal/modules/cjs/loader",
+      "function": "Module.require",
+      "line": 1491,
+      "method": "require",
+      "native": false
+    },
+    {
+      "column": 16,
+      "file": "node:internal/modules/helpers",
+      "function": "require",
+      "line": 135,
+      "method": null,
+      "native": false
+    },
+    {
+      "column": 30,
+      "file": "/Users/gary/Desktop/epic-poker-signal-display/backend/src/test-db-foundation.js",
+      "function": null,
+      "line": 10,
+      "method": null,
+      "native": false
+    }
+  ],
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 09:27:32.841 [ERROR] [poker-signal-display-backend]: Failed to initialize database connection pool
+{
+  "service": "poker-signal-display-backend",
+  "error": "Access denied for user 'root'@'192.168.65.1' (using password: NO)",
+  "stack": "Error: Access denied for user 'root'@'192.168.65.1' (using password: NO)\n    at Packet.asError (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/packets/packet.js:740:17)\n    at ClientHandshake.execute (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/commands/command.js:29:26)\n    at PoolConnection.handlePacket (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/base/connection.js:475:34)\n    at PacketParser.onPacket (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/base/connection.js:93:12)\n    at PacketParser.executeStart (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/packet_parser.js:75:16)\n    at Socket.<anonymous> (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/mysql2/lib/base/connection.js:100:25)\n    at Socket.emit (node:events:507:28)\n    at addChunk (node:internal/streams/readable:559:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)\n    at Readable.push (node:internal/streams/readable:390:5)"
+}
+2025-09-20 09:27:32.842 [INFO] [poker-signal-display-backend]: Database connection pool closed successfully
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 09:27:38.742 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:27:38.742 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:27:38.743 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be less than or equal to 10000",
+      "value": 10001
+    }
+  ]
+}
+2025-09-20 09:27:38.743 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be less than or equal to 100",
+      "value": 101
+    }
+  ]
+}
+2025-09-20 09:27:38.746 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "endDate",
+      "message": "\"endDate\" must be greater than or equal to \"ref:startDate\"",
+      "value": "2025-01-01T00:00:00.000Z"
+    }
+  ]
+}
+2025-09-20 09:27:38.748 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "result",
+      "message": "\"result\" must be one of [Banker Win, Player Win, Tie]",
+      "value": "Invalid Result"
+    }
+  ]
+}
+2025-09-20 09:35:18.334 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:35:18.335 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:35:18.336 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be less than or equal to 10000",
+      "value": 10001
+    }
+  ]
+}
+2025-09-20 09:35:18.337 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be less than or equal to 100",
+      "value": 101
+    }
+  ]
+}
+2025-09-20 09:35:18.339 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "endDate",
+      "message": "\"endDate\" must be greater than or equal to \"ref:startDate\"",
+      "value": "2025-01-01T00:00:00.000Z"
+    }
+  ]
+}
+2025-09-20 09:35:18.340 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "result",
+      "message": "\"result\" must be one of [Banker Win, Player Win, Tie]",
+      "value": "Invalid Result"
+    }
+  ]
+}
+2025-09-20 09:35:29.440 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:35:29.441 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be greater than or equal to 1",
+      "value": 0
+    }
+  ]
+}
+2025-09-20 09:35:29.442 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "page",
+      "message": "\"page\" must be less than or equal to 10000",
+      "value": 10001
+    }
+  ]
+}
+2025-09-20 09:35:29.443 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "limit",
+      "message": "\"limit\" must be less than or equal to 100",
+      "value": 101
+    }
+  ]
+}
+2025-09-20 09:35:29.445 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "endDate",
+      "message": "\"endDate\" must be greater than or equal to \"ref:startDate\"",
+      "value": "2025-01-01T00:00:00.000Z"
+    }
+  ]
+}
+2025-09-20 09:35:29.446 [WARN] [poker-signal-display-backend]: API validation error
+{
+  "service": "poker-signal-display-backend",
+  "category": "api",
+  "subcategory": "validation",
+  "errors": [
+    {
+      "field": "result",
+      "message": "\"result\" must be one of [Banker Win, Player Win, Tie]",
+      "value": "Invalid Result"
+    }
+  ]
+}
+2025-09-20 14:09:51.594 [INFO] [poker-signal-display-backend]: Poker Signal Display API server started on port 3001
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:09:51.594 [INFO] [poker-signal-display-backend]: Environment: development
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:09:51.594 [INFO] [poker-signal-display-backend]: API Documentation available at: http://localhost:3001/api
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:10:56.636 [INFO] [poker-signal-display-backend]: Poker Signal Display API server started on port 3002
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:10:56.636 [INFO] [poker-signal-display-backend]: Environment: development
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:10:56.636 [INFO] [poker-signal-display-backend]: API Documentation available at: http://localhost:3002/api
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:06.834 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:11:06 +0000] "GET /api/ HTTP/1.1" 200 598 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:13.749 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:11:13 +0000] "GET /api/health HTTP/1.1" 200 120 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:18.767 [INFO] [poker-signal-display-backend]: [GET /api/result-types] Request received
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:18.768 [ERROR] [poker-signal-display-backend]: [GET /api/result-types] Error: Cannot read properties of undefined (reading 'error')
+{
+  "service": "poker-signal-display-backend",
+  "stack": "TypeError: Cannot read properties of undefined (reading 'error')\n    at GameService.getResultTypes (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:275:23)\n    at GameController.getResultTypes (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:162:50)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:68:24\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at Route.dispatch (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:119:3)\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:284:15\n    at Function.process_params (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:346:12)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:280:10)"
+}
+2025-09-20 14:11:18.768 [ERROR] [poker-signal-display-backend]: API Error:
+{
+  "service": "poker-signal-display-backend",
+  "errorId": "j29qyft02",
+  "error": "Cannot read properties of undefined (reading 'error')",
+  "stack": "TypeError: Cannot read properties of undefined (reading 'error')\n    at GameService.getResultTypes (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:275:23)\n    at GameController.getResultTypes (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:162:50)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:68:24\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at Route.dispatch (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:119:3)\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:284:15\n    at Function.process_params (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:346:12)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/index.js:280:10)",
+  "request": {
+    "method": "GET",
+    "url": "/result-types",
+    "params": {},
+    "query": {},
+    "ip": "::1"
+  }
+}
+2025-09-20 14:11:18.769 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:11:18 +0000] "GET /api/result-types HTTP/1.1" 500 173 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:44.310 [INFO] [poker-signal-display-backend]: Poker Signal Display API server started on port 3002
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:44.310 [INFO] [poker-signal-display-backend]: Environment: development
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:44.310 [INFO] [poker-signal-display-backend]: API Documentation available at: http://localhost:3002/api
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:51.565 [INFO] [poker-signal-display-backend]: [GET /api/result-types] Request received
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:51.565 [INFO] [poker-signal-display-backend]: Fetched result types
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:51.565 [INFO] [poker-signal-display-backend]: [GET /api/result-types] Success (1ms)
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:51.567 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:11:51 +0000] "GET /api/result-types HTTP/1.1" 200 82 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:57.411 [INFO] [poker-signal-display-backend]: [GET /api/stats] Request received with params:
+{
+  "service": "poker-signal-display-backend",
+  "period": "today"
+}
+2025-09-20 14:11:57.412 [INFO] [poker-signal-display-backend]: Fetching game statistics for period: today, merchant: null
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:11:57.413 [ERROR] [poker-signal-display-backend]: Error fetching game statistics: Cannot read properties of undefined (reading 'error')
+{
+  "service": "poker-signal-display-backend",
+  "stack": "TypeError: Cannot read properties of undefined (reading 'error')\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:210:23)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at Route.dispatch (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:119:3)"
+}
+2025-09-20 14:11:57.413 [ERROR] [poker-signal-display-backend]: [GET /api/stats] Error: Cannot read properties of undefined (reading 'error')
+{
+  "service": "poker-signal-display-backend",
+  "stack": "TypeError: Cannot read properties of undefined (reading 'error')\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:210:23)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at Route.dispatch (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:119:3)"
+}
+2025-09-20 14:11:57.413 [ERROR] [poker-signal-display-backend]: API Error:
+{
+  "service": "poker-signal-display-backend",
+  "errorId": "c2k602ztu",
+  "error": "Cannot read properties of undefined (reading 'error')",
+  "stack": "TypeError: Cannot read properties of undefined (reading 'error')\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:210:23)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at Route.dispatch (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:119:3)",
+  "request": {
+    "method": "GET",
+    "url": "/stats?period=today",
+    "params": {},
+    "query": {
+      "period": "today"
+    },
+    "ip": "::1"
+  }
+}
+2025-09-20 14:11:57.414 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:11:57 +0000] "GET /api/stats?period=today HTTP/1.1" 500 173 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:29:22.246 [INFO] [poker-signal-display-backend]: Poker Signal Display API server started on port 3002
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:29:22.246 [INFO] [poker-signal-display-backend]: Environment: development
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:29:22.246 [INFO] [poker-signal-display-backend]: API Documentation available at: http://localhost:3002/api
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:29:33.551 [INFO] [poker-signal-display-backend]: [GET /api/stats] Request received with params:
+{
+  "service": "poker-signal-display-backend",
+  "period": "today"
+}
+2025-09-20 14:29:33.551 [INFO] [poker-signal-display-backend]: Fetching game statistics for period: today, merchant: null
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:29:33.551 [INFO] [poker-signal-display-backend]: Performance metric recorded
+{
+  "service": "poker-signal-display-backend",
+  "category": "performance",
+  "metric": "scanner_game_log_raw_query",
+  "value": 0,
+  "unit": "ms"
+}
+2025-09-20 14:29:33.552 [ERROR] [poker-signal-display-backend]: Database query failed
+{
+  "service": "poker-signal-display-backend",
+  "category": "database",
+  "subcategory": "query_error",
+  "sql": "\n      SELECT\n        COUNT(*) as totalRounds,\n        COUNT(CASE WHEN DATE(start_time) = CURDATE() THEN 1 END) as todayRounds\n      FROM scanner_game_log\n      WHERE start_time >= ? AND start_time <=...",
+  "paramCount": 2,
+  "error": "req.get is not a function"
+}
+2025-09-20 14:29:33.552 [ERROR] [poker-signal-display-backend]: Error getting game stats: req.get is not a function
+{
+  "service": "poker-signal-display-backend",
+  "stack": "TypeError: req.get is not a function\n    at SecurityLogger.suspicious (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/logger.js:339:22)\n    at SqlInjectionDetector.sanitize (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/validator.js:370:23)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:273:28)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7"
+}
+2025-09-20 14:29:33.552 [ERROR] [poker-signal-display-backend]: Error fetching game statistics: req.get is not a function
+{
+  "service": "poker-signal-display-backend",
+  "stack": "TypeError: req.get is not a function\n    at SecurityLogger.suspicious (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/logger.js:339:22)\n    at SqlInjectionDetector.sanitize (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/validator.js:370:23)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:273:28)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7"
+}
+2025-09-20 14:29:33.553 [ERROR] [poker-signal-display-backend]: [GET /api/stats] Error: req.get is not a function
+{
+  "service": "poker-signal-display-backend",
+  "stack": "TypeError: req.get is not a function\n    at SecurityLogger.suspicious (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/logger.js:339:22)\n    at SqlInjectionDetector.sanitize (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/validator.js:370:23)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:273:28)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7"
+}
+2025-09-20 14:29:33.553 [ERROR] [poker-signal-display-backend]: API Error:
+{
+  "service": "poker-signal-display-backend",
+  "errorId": "q5w9o1k1n",
+  "error": "req.get is not a function",
+  "stack": "TypeError: req.get is not a function\n    at SecurityLogger.suspicious (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/logger.js:339:22)\n    at SqlInjectionDetector.sanitize (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/validator.js:370:23)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:273:28)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7",
+  "request": {
+    "method": "GET",
+    "url": "/stats?period=today",
+    "params": {},
+    "query": {
+      "period": "today"
+    },
+    "ip": "::1"
+  }
+}
+2025-09-20 14:29:33.555 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:29:33 +0000] "GET /api/stats?period=today HTTP/1.1" 500 145 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:30:10.622 [INFO] [poker-signal-display-backend]: Poker Signal Display API server started on port 3002
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:30:10.622 [INFO] [poker-signal-display-backend]: Environment: development
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:30:10.623 [INFO] [poker-signal-display-backend]: API Documentation available at: http://localhost:3002/api
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:30:20.570 [INFO] [poker-signal-display-backend]: [GET /api/stats] Request received with params:
+{
+  "service": "poker-signal-display-backend",
+  "period": "today"
+}
+2025-09-20 14:30:20.570 [INFO] [poker-signal-display-backend]: Fetching game statistics for period: today, merchant: null
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:30:20.570 [WARN] [poker-signal-display-backend]: SQL injection pattern detected
+{
+  "service": "poker-signal-display-backend",
+  "category": "security",
+  "subcategory": "suspicious",
+  "input": "\n      SELECT\n        COUNT(*) as totalRounds,\n        COUNT(CASE WHEN DATE(start_time) = CURDATE() THEN 1 END) as todayRounds\n      FROM scanner_game_log\n      WHERE start_time >= ? AND start_time <= ?\n    "
+}
+2025-09-20 14:30:20.571 [INFO] [poker-signal-display-backend]: Performance metric recorded
+{
+  "service": "poker-signal-display-backend",
+  "category": "performance",
+  "metric": "scanner_game_log_raw_query",
+  "value": 0,
+  "unit": "ms"
+}
+2025-09-20 14:30:20.571 [ERROR] [poker-signal-display-backend]: Database query failed
+{
+  "service": "poker-signal-display-backend",
+  "category": "database",
+  "subcategory": "query_error",
+  "sql": "\n      SELECT\n        COUNT(*) as totalRounds,\n        COUNT(CASE WHEN DATE(start_time) = CURDATE() THEN 1 END) as todayRounds\n      FROM scanner_game_log\n      WHERE start_time >= ? AND start_time <=...",
+  "paramCount": 2,
+  "error": "Potentially malicious input detected"
+}
+2025-09-20 14:30:20.571 [ERROR] [poker-signal-display-backend]: Error getting game stats: Potentially malicious input detected
+{
+  "service": "poker-signal-display-backend",
+  "name": "ValidationError",
+  "details": null,
+  "statusCode": 400,
+  "stack": "ValidationError: Potentially malicious input detected\n    at SqlInjectionDetector.sanitize (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/validator.js:375:13)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:273:28)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)"
+}
+2025-09-20 14:30:20.571 [ERROR] [poker-signal-display-backend]: Error fetching game statistics: Potentially malicious input detected
+{
+  "service": "poker-signal-display-backend",
+  "name": "ValidationError",
+  "details": null,
+  "statusCode": 400,
+  "stack": "ValidationError: Potentially malicious input detected\n    at SqlInjectionDetector.sanitize (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/validator.js:375:13)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:273:28)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)"
+}
+2025-09-20 14:30:20.571 [ERROR] [poker-signal-display-backend]: [GET /api/stats] Error: Potentially malicious input detected
+{
+  "service": "poker-signal-display-backend",
+  "name": "ValidationError",
+  "details": null,
+  "statusCode": 400,
+  "stack": "ValidationError: Potentially malicious input detected\n    at SqlInjectionDetector.sanitize (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/validator.js:375:13)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:273:28)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)"
+}
+2025-09-20 14:30:20.572 [ERROR] [poker-signal-display-backend]: API Error:
+{
+  "service": "poker-signal-display-backend",
+  "errorId": "6vefuiisr",
+  "error": "Potentially malicious input detected",
+  "stack": "ValidationError: Potentially malicious input detected\n    at SqlInjectionDetector.sanitize (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/validator.js:375:13)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:273:28)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)",
+  "request": {
+    "method": "GET",
+    "url": "/stats?period=today",
+    "params": {},
+    "query": {
+      "period": "today"
+    },
+    "ip": "::1"
+  }
+}
+2025-09-20 14:30:20.573 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:30:20 +0000] "GET /api/stats?period=today HTTP/1.1" 400 139 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:30:57.562 [INFO] [poker-signal-display-backend]: Poker Signal Display API server started on port 3002
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:30:57.563 [INFO] [poker-signal-display-backend]: Environment: development
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:30:57.563 [INFO] [poker-signal-display-backend]: API Documentation available at: http://localhost:3002/api
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:31:05.356 [INFO] [poker-signal-display-backend]: [GET /api/stats] Request received with params:
+{
+  "service": "poker-signal-display-backend",
+  "period": "today"
+}
+2025-09-20 14:31:05.357 [INFO] [poker-signal-display-backend]: Fetching game statistics for period: today, merchant: null
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:31:05.357 [INFO] [poker-signal-display-backend]: Performance metric recorded
+{
+  "service": "poker-signal-display-backend",
+  "category": "performance",
+  "metric": "scanner_game_log_raw_query",
+  "value": 0,
+  "unit": "ms"
+}
+2025-09-20 14:31:05.357 [ERROR] [poker-signal-display-backend]: Database query failed
+{
+  "service": "poker-signal-display-backend",
+  "category": "database",
+  "subcategory": "query_error",
+  "sql": "\n      SELECT\n        COUNT(*) as totalRounds,\n        COUNT(CASE WHEN DATE(start_time) = CURDATE() THEN 1 END) as todayRounds\n      FROM scanner_game_log\n      WHERE start_time >= ? AND start_time <=...",
+  "paramCount": 2,
+  "error": "Database not connected"
+}
+2025-09-20 14:31:05.358 [ERROR] [poker-signal-display-backend]: Error getting game stats: Database not connected
+{
+  "service": "poker-signal-display-backend",
+  "stack": "Error: Database not connected\n    at DatabaseConnection.query (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/dbConnection.js:166:13)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:278:36)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)"
+}
+2025-09-20 14:31:05.358 [ERROR] [poker-signal-display-backend]: Error fetching game statistics: Database not connected
+{
+  "service": "poker-signal-display-backend",
+  "stack": "Error: Database not connected\n    at DatabaseConnection.query (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/dbConnection.js:166:13)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:278:36)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)"
+}
+2025-09-20 14:31:05.358 [ERROR] [poker-signal-display-backend]: [GET /api/stats] Error: Database not connected
+{
+  "service": "poker-signal-display-backend",
+  "stack": "Error: Database not connected\n    at DatabaseConnection.query (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/dbConnection.js:166:13)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:278:36)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)"
+}
+2025-09-20 14:31:05.358 [ERROR] [poker-signal-display-backend]: API Error:
+{
+  "service": "poker-signal-display-backend",
+  "errorId": "7c91kmqxn",
+  "error": "Database not connected",
+  "stack": "Error: Database not connected\n    at DatabaseConnection.query (/Users/gary/Desktop/epic-poker-signal-display/backend/src/utils/dbConnection.js:166:13)\n    at GameLogDao.executeQuery (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/BaseDao.js:278:36)\n    at GameLogDao.getStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/GameLogDao.js:207:34)\n    at GameService.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/services/gameService.js:234:47)\n    at GameController.getGameStats (/Users/gary/Desktop/epic-poker-signal-display/backend/src/controllers/gameController.js:140:44)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/routes/index.js:59:26\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)\n    at next (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/route.js:149:13)\n    at /Users/gary/Desktop/epic-poker-signal-display/backend/src/middleware/validation.js:107:7\n    at Layer.handle [as handle_request] (/Users/gary/Desktop/epic-poker-signal-display/backend/node_modules/express/lib/router/layer.js:95:5)",
+  "request": {
+    "method": "GET",
+    "url": "/stats?period=today",
+    "params": {},
+    "query": {
+      "period": "today"
+    },
+    "ip": "::1"
+  }
+}
+2025-09-20 14:31:05.360 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:31:05 +0000] "GET /api/stats?period=today HTTP/1.1" 500 142 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:31:11.588 [INFO] [poker-signal-display-backend]: [GET /api/result-types] Request received
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:31:11.588 [INFO] [poker-signal-display-backend]: Fetched result types
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:31:11.588 [INFO] [poker-signal-display-backend]: [GET /api/result-types] Success (0ms)
+{
+  "service": "poker-signal-display-backend"
+}
+2025-09-20 14:31:11.589 [INFO] [poker-signal-display-backend]: ::1 - - [20/Sep/2025:06:31:11 +0000] "GET /api/result-types HTTP/1.1" 200 82 "-" "curl/8.7.1"
+{
+  "service": "poker-signal-display-backend"
+}

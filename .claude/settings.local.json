@@ -4,7 +4,12 @@
       "Bash(bash:*)",
       "Bash(test:*)",
       "Bash(epic_number=15)",
-      "Bash(echo \"Using epic number: $epic_number\")"
+      "Bash(echo \"Using epic number: $epic_number\")",
+      "Bash(gh auth:*)",
+      "Bash(gh issue view:*)",
+      "Bash(gh issue comment:*)",
+      "Read(//Users/gary/Desktop/epic-poker-signal-display/backend/src/dao/**)",
+      "Read(//Users/gary/Desktop/epic-poker-signal-display/**)"
     ],
     "deny": [],
     "ask": []

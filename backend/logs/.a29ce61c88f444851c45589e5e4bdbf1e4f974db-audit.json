@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "/Users/gary/Desktop/epic-poker-signal-display/backend/logs/.a29ce61c88f444851c45589e5e4bdbf1e4f974db-audit.json",
+    "files": [
+        {
+            "date": 1758331011882,
+            "name": "/Users/gary/Desktop/epic-poker-signal-display/backend/logs/error-2025-09-20.log",
+            "hash": "019e7a2fb00a502f5fe8522311b228c246577bce09498d512d524a4dbf980989"
+        }
+    ],
+    "hashType": "sha256"
+}
